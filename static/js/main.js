@@ -565,8 +565,6 @@
   const cbarTitle = document.getElementById("cbar-title");
   const cbarSub = document.getElementById("cbar-sub");
   const cbarList = document.getElementById("cbar-list");
-  const cbarModTitle = document.getElementById("cbar-mod-title");
-  const cbarModList = document.getElementById("cbar-mod-list");
   const trainBadge = document.getElementById("train-stage-badge");
   const trainWires = [...document.querySelectorAll(".train-wires-svg .t-wire")];
   let selectedStage = null;
@@ -627,6 +625,14 @@
     }
 
     const ns = "http://www.w3.org/2000/svg";
+    const innerLayer = document.createElementNS(ns, "g");
+    const outerLayer = document.createElementNS(ns, "g");
+    const labelLayer = document.createElementNS(ns, "g");
+    labelLayer.setAttribute("pointer-events", "none");
+    sunburstSvg.appendChild(innerLayer);
+    sunburstSvg.appendChild(outerLayer);
+    sunburstSvg.appendChild(labelLayer);
+
     let curAng = 0;
     const outerEls = new Map();
     const innerEls = new Map();
@@ -641,7 +647,7 @@
       const inPath = document.createElementNS(ns, "path");
       inPath.setAttribute("d", arcPath(R0, R1 - 2, famStart, famStart + fSpan));
       inPath.setAttribute("fill", fam.color);
-      inPath.setAttribute("fill-opacity", "0.84");
+      inPath.setAttribute("fill-opacity", "0.86");
       inPath.setAttribute("stroke", "#ffffff");
       inPath.setAttribute("stroke-width", "2");
       inPath.setAttribute("class", "sb-wedge sb-inner");
@@ -651,7 +657,7 @@
       inPath.dataset.fam = fam.id;
       inPath.addEventListener("click", () => select(null, null, selectedFamily === fam.id ? null : fam.id));
       inPath.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inPath.click(); } });
-      sunburstSvg.appendChild(inPath);
+      innerLayer.appendChild(inPath);
       innerEls.set(fam.id, inPath);
 
       // Family label inside inner ring
@@ -665,7 +671,6 @@
       lbl.setAttribute("fill", "#ffffff");
       lbl.setAttribute("font-size", "10.5");
       lbl.setAttribute("font-weight", "700");
-      lbl.setAttribute("pointer-events", "none");
       lbl.textContent = fam.short;
       const lbl2 = document.createElementNS(ns, "text");
       lbl2.setAttribute("x", tx.toFixed(1));
@@ -674,10 +679,9 @@
       lbl2.setAttribute("fill", "rgba(255,255,255,0.92)");
       lbl2.setAttribute("font-size", "9.5");
       lbl2.setAttribute("font-weight", "600");
-      lbl2.setAttribute("pointer-events", "none");
       lbl2.textContent = fam.totalLabel;
-      sunburstSvg.appendChild(lbl);
-      sunburstSvg.appendChild(lbl2);
+      labelLayer.appendChild(lbl);
+      labelLayer.appendChild(lbl2);
       inPath.addEventListener("mouseenter", () => {
         if (sbHoverTip) { sbHoverTip.textContent = `${fam.label} · ${fam.totalLabel}`; sbHoverTip.classList.add("show"); }
       });
@@ -706,7 +710,7 @@
         outPath.addEventListener("mouseleave", () => { sbHoverTip?.classList.remove("show"); });
         outPath.addEventListener("click", () => select(null, selectedDataset === ds.name ? null : ds.name, null));
         outPath.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); outPath.click(); } });
-        sunburstSvg.appendChild(outPath);
+        outerLayer.appendChild(outPath);
         outerEls.set(ds.name, outPath);
         dsAng += dSpan;
       });
@@ -728,14 +732,6 @@
         sunburstLegend.appendChild(btn);
       });
     }
-
-    const MOD_BARS = [
-      { key: "cam",   label: "Camera Pose",        color: "#b4535a" },
-      { key: "depth", label: "Depth & Normals",    color: "#4d9174" },
-      { key: "field", label: "Perspective Field",  color: "#d97706" },
-      { key: "video", label: "Video / 3D Orbit",   color: "#2c6ea3" },
-      { key: "qa",    label: "3D Spatial QA",      color: "#7363a8" },
-    ];
 
     function finishSequence() {
       clearTimeout(sequenceTimer);
@@ -845,32 +841,6 @@
           cbarList.appendChild(btn);
         });
       }
-
-      // Supervision modality breakdown bars
-      if (cbarModList) {
-        const scope = selectedDataset && dsMap[selectedDataset]
-          ? CORPUS_DATA.filter((d) => d.family === dsMap[selectedDataset].family)
-          : (activeList.length ? activeList : CORPUS_DATA);
-        if (cbarModTitle) {
-          cbarModTitle.textContent = selectedStage
-            ? `Supervision signals (${selectedStage.num})`
-            : selectedFamily
-            ? `Supervision signals (${famMap[selectedFamily].label})`
-            : selectedDataset && dsMap[selectedDataset]
-            ? `Supervision signals (${famMap[dsMap[selectedDataset].family].label})`
-            : `Supervision signals across 27 datasets`;
-        }
-        cbarModList.innerHTML = "";
-        MOD_BARS.forEach((m) => {
-          const cnt = scope.filter((d) => d.mods.includes(m.key)).length;
-          const pct = Math.round((cnt / scope.length) * 100);
-          const hasInSelected = selectedDataset && dsMap[selectedDataset] ? dsMap[selectedDataset].mods.includes(m.key) : true;
-          const row = document.createElement("div");
-          row.className = "cbar-row static" + (!hasInSelected ? " dim" : "");
-          row.innerHTML = `<span class="cbar-name">${m.label}</span><span class="cbar-track"><span class="cbar-fill" style="width:${Math.max(4, pct)}%;background:${m.color}"></span></span><span class="cbar-val">${cnt}/${scope.length}</span>`;
-          cbarModList.appendChild(row);
-        });
-      }
     }
 
     function select(stage, dataset, family = null) {
@@ -903,11 +873,13 @@
         const hit = activeSet.has(name);
         el.classList.toggle("dim", focused && !hit);
         el.classList.toggle("active", focused && hit);
+        if (focused && hit) outerLayer.appendChild(el);
       });
       innerEls.forEach((el, fid) => {
         const hit = family ? fid === family : dataset ? dsMap[dataset]?.family === fid : stage ? CORPUS_DATA.some((d) => d.family === fid && activeSet.has(d.name)) : false;
         el.classList.toggle("dim", focused && !hit);
         el.classList.toggle("active", focused && hit);
+        if (focused && hit) innerLayer.appendChild(el);
       });
       sunburstLegend?.querySelectorAll(".sb-leg-btn").forEach((b) => {
         b.classList.toggle("on", family ? b.dataset.fam === family : dataset ? dsMap[dataset]?.family === b.dataset.fam : false);

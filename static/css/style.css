@@ -800,16 +800,19 @@ figcaption b { color: var(--ink); }
 }
 .sb-wedge {
   cursor: pointer;
-  transition: opacity .18s ease, transform .18s ease, filter .18s ease;
+  transition: opacity .20s ease, transform .20s ease, filter .20s ease, stroke .20s ease;
   transform-origin: 230px 230px;
 }
 .sb-wedge:focus { outline: none; }
 .sb-wedge:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .sb-wedge:hover { filter: brightness(1.06); }
-.sb-wedge.dim { opacity: .22; }
+.sb-wedge.dim { opacity: .16; filter: saturate(.6); }
 .sb-wedge.active {
   opacity: 1;
-  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, .22));
+  stroke: #0f172a;
+  stroke-width: 2.1;
+  filter: saturate(1.16) drop-shadow(0 3px 8px rgba(15, 23, 42, .25));
+  transform: scale(1.028);
 }
 .sb-hover-tip {
   position: absolute;
@@ -936,7 +939,7 @@ figcaption b { color: var(--ink); }
 .cbar-sub { font: 500 11px/1 var(--mono); color: var(--ink-faint); }
 .cbar-list {
   display: flex; flex-direction: column; gap: 5px;
-  max-height: 224px; overflow-y: auto; padding-right: 4px;
+  max-height: 318px; overflow-y: auto; padding-right: 4px;
 }
 .cbar-row {
   display: grid; grid-template-columns: minmax(128px, 162px) minmax(0, 1fr) 54px;
