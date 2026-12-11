@@ -806,6 +806,29 @@ figcaption b { color: var(--ink); }
 }
 .cmp.touched .hint { opacity: 0; }
 
+/* ---------- side-by-side 2x2 feedback comparison grid ---------- */
+.fb-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 2px;
+}
+.fb-card {
+  position: relative; margin: 0; border-radius: 9px; overflow: hidden;
+  background: #f1f5f9; border: 1px solid var(--line); cursor: zoom-in;
+}
+.fb-card.gt { border-color: rgba(37, 99, 235, .30); }
+.fb-card.ours { border-color: rgba(21, 128, 61, .48); box-shadow: 0 2px 8px rgba(21, 128, 61, .08); }
+.fb-card img { width: 100%; height: auto; display: block; border-radius: 0; }
+.fb-badge {
+  position: absolute; left: 8px; top: 8px;
+  font: 600 11px/1.15 var(--sans); padding: 4px 8px; border-radius: 6px;
+  background: rgba(15, 23, 42, .78); color: #ffffff;
+  backdrop-filter: blur(4px); pointer-events: none;
+}
+.fb-badge.gt { background: rgba(30, 58, 138, .88); }
+.fb-badge.good { background: rgba(21, 128, 61, .92); }
+@media (max-width: 600px) {
+  .fb-grid { grid-template-columns: 1fr; }
+}
+
 /* chips & selectors */
 .chips { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 14px; }
 .chips.section-tabs { margin-block-end: 12px; }

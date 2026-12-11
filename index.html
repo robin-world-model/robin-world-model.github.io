@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=55-training-sequence">
+<link rel="stylesheet" href="static/css/style.css?v=56-fb-grid">
 </head>
 <body>
 
@@ -434,20 +434,25 @@
         <h3 style="margin:0">Closed-Loop Target Pose Feedback</h3>
         <p class="small muted" style="margin:6px 0 0">With &eta; = 0.85, closed-loop feedback reduced pose-control error by <b>41.9%</b>.</p>
         <div class="chips" id="fb-chips" style="margin-top:10px"></div>
-        <div class="cmp" id="fb-cmp">
-          <img id="fb-iter1" src="static/img/feedback/hd/fb_r0_iter1.webp" alt="Iter 1 open-loop" draggable="false">
-          <div class="top"><img id="fb-iter2" src="static/img/feedback/hd/fb_r0_iter2.webp" alt="Iter 2 feedback" draggable="false"></div>
-          <div class="bar"></div>
-          <div class="knob" role="slider" tabindex="0" aria-label="Compare open-loop and feedback" aria-valuemin="2" aria-valuemax="98" aria-valuenow="52">↔</div>
-          <span class="lab l">Iter 1 · Open-Loop</span>
-          <span class="lab r">Iter 2 · Feedback</span>
-          <span class="hint">Drag to compare</span>
+        <div class="fb-grid" id="fb-grid">
+          <figure class="fb-card">
+            <img class="figimg" id="fb-input" src="static/img/feedback/hd/fb_r0_input.webp" alt="Input anchor">
+            <span class="fb-badge">Input Anchor</span>
+          </figure>
+          <figure class="fb-card gt">
+            <img class="figimg" id="fb-target" src="static/img/feedback/hd/fb_r0_target.webp" alt="Target pose guide or GT">
+            <span class="fb-badge gt" id="fb-target-lab">Target Pose Guide</span>
+          </figure>
+          <figure class="fb-card">
+            <img class="figimg" id="fb-iter1" src="static/img/feedback/hd/fb_r0_iter1.webp" alt="Iter 1 open-loop">
+            <span class="fb-badge">Iter 1 · Open-Loop</span>
+          </figure>
+          <figure class="fb-card ours">
+            <img class="figimg" id="fb-iter2" src="static/img/feedback/hd/fb_r0_iter2.webp" alt="Iter 2 feedback">
+            <span class="fb-badge good">Iter 2 · Feedback (Ours)</span>
+          </figure>
         </div>
-        <div class="grid2" style="margin-top:10px">
-          <figure><img class="figimg" id="fb-input" src="" alt="Input anchor"><figcaption style="margin-top:4px;font-size:12px"><b>Input Anchor</b></figcaption></figure>
-          <figure><img class="figimg" id="fb-target" src="" alt="Target pose guide"><figcaption style="margin-top:4px;font-size:12px"><b>Target Pose Guide</b></figcaption></figure>
-        </div>
-        <p class="small muted" id="fb-note" style="margin:8px 0 0"></p>
+        <p class="small muted" id="fb-note" style="margin:10px 0 0"></p>
       </div>
     </div>
 
@@ -919,6 +924,6 @@
 <script src="static/js/vendor/three.min.js"></script>
 <script src="static/js/vendor/OrbitControls.js"></script>
 <script src="static/js/demo_data.js?v=4"></script>
-<script src="static/js/main.js?v=58-corpus27"></script>
+<script src="static/js/main.js?v=59-fb-grid"></script>
 </body>
 </html>

@@ -714,17 +714,19 @@
 
   // ---------- 6. Interactive Closed-Loop Camera Feedback ----------
   const FB_CASES = [
-    { title: "Garage · Pitch −18.0°", drop: "−76%", detail: "Pitch error fell from 5.9° to 1.4°.", r: 0 },
-    { title: "Garage · Roll +18.0°", drop: "−68%", detail: "Roll error fell from 2.5° to 0.8°.", r: 1 },
-    { title: "Hallway · Roll", drop: "−38%", detail: "Roll error fell from 2.6° to 1.6°.", r: 2 },
-    { title: "Street SUV · Roll +17.0°", drop: "−93%", detail: "Roll error fell from 3.0° to 0.2°.", r: 3 },
-    { title: "Barbershop · Pitch +17.0°", drop: "−36%", detail: "Feedback revised the pitch estimate to +10.0°.", r: 4 },
+    { title: "Garage · Pitch −18.0°", drop: "−76%", targetLab: "Target Pose Guide", detail: "Pitch error fell from 5.9° to 1.4°.", r: 0 },
+    { title: "Garage · Roll +18.0°", drop: "−68%", targetLab: "Target Pose Guide", detail: "Roll error fell from 2.5° to 0.8°.", r: 1 },
+    { title: "Hallway · Roll", drop: "−38%", targetLab: "Target Frame (GT)", detail: "Roll error fell from 2.6° to 1.6°.", r: 2 },
+    { title: "Street SUV · Roll +17.0°", drop: "−93%", targetLab: "Target Frame (GT)", detail: "Roll error fell from 3.0° to 0.2°.", r: 3 },
+    { title: "Barbershop · Pitch +17.0°", drop: "−36%", targetLab: "Target Frame (GT)", detail: "Feedback reduced upward pitch error from 3.7° to 2.4°.", r: 4 },
   ];
   const fbChips = document.getElementById("fb-chips");
+  const fbGrid = document.getElementById("fb-grid");
   const fbIter1 = document.getElementById("fb-iter1");
   const fbIter2 = document.getElementById("fb-iter2");
   const fbInput = document.getElementById("fb-input");
   const fbTarget = document.getElementById("fb-target");
+  const fbTargetLab = document.getElementById("fb-target-lab");
   const fbNote = document.getElementById("fb-note");
   function setFb(idx) {
     const c = FB_CASES[idx];
@@ -733,7 +735,23 @@
     fbIter2.src = `static/img/feedback/hd/fb_r${c.r}_iter2.webp`;
     fbInput.src = `static/img/feedback/hd/fb_r${c.r}_input.webp`;
     fbTarget.src = `static/img/feedback/hd/fb_r${c.r}_target.webp`;
+    if (fbTargetLab) fbTargetLab.textContent = c.targetLab || "Target Pose Guide";
     fbNote.textContent = c.detail;
+  }
+  if (fbGrid) {
+    fbGrid.addEventListener("click", (e) => {
+      const card = e.target.closest(".fb-card");
+      const preview = document.getElementById("jump-preview");
+      const fullImg = document.getElementById("jump-preview-image");
+      const cap = document.getElementById("jump-preview-caption");
+      if (!card || !preview || !fullImg || !cap) return;
+      const img = card.querySelector("img");
+      const badge = card.querySelector(".fb-badge");
+      fullImg.src = img.src;
+      fullImg.alt = img.alt;
+      cap.textContent = `${badge?.textContent || ""} · ${fbNote?.textContent || ""}`;
+      preview.showModal();
+    });
   }
   if (fbChips) {
     FB_CASES.forEach((c, i) => {
