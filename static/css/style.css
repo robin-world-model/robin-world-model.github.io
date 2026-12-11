@@ -864,11 +864,14 @@ figcaption b { color: var(--ink); }
 }
 .sunburst-legend {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 7px 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 8px;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--line);
+}
+@media (max-width: 520px) {
+  .sunburst-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 .sb-leg-btn {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
