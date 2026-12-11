@@ -375,8 +375,8 @@
   <div class="wrap">
     <header class="section-heading">
       <div class="eyebrow">Training Curriculum &amp; Data</div>
-      <h2 class="title">Six-stage training across 18 datasets</h2>
-      <p class="lead">132.0M samples and frames</p>
+      <h2 class="title">Six-stage training across 27 datasets</h2>
+      <p class="lead">132.3M samples and frames · 24 NVIDIA B200 GPUs</p>
     </header>
     <div class="train-shell">
       <div class="train-controls"><button type="button" class="chip" id="train-play">Replay stages</button></div>
@@ -401,7 +401,7 @@
       </div>
 
       <div class="train-corpus-head">
-        <span>Training datasets · NYUv2 excluded</span>
+        <span>Training datasets · Evaluation test splits strictly excluded</span>
         <span id="train-stage-badge">Select a stage or dataset to see its connections</span>
       </div>
       <div class="corpus-grid" id="corpus-grid"></div>
@@ -831,7 +831,7 @@
 
     <!-- Pillar 2: NYUv2 3D Geometry Panel -->
     <div class="card pad" data-bench-panel="geo" style="display:none">
-      <h3 style="margin-bottom:10px">Zero-Shot NYUv2 3D Geometry</h3>
+      <h3 style="margin-bottom:10px">NYUv2 3D Geometry</h3>
       <div class="tblwrap">
         <table class="tbl">
           <thead>
@@ -919,6 +919,6 @@
 <script src="static/js/vendor/three.min.js"></script>
 <script src="static/js/vendor/OrbitControls.js"></script>
 <script src="static/js/demo_data.js?v=4"></script>
-<script src="static/js/main.js?v=57-paper-sync"></script>
+<script src="static/js/main.js?v=58-corpus27"></script>
 </body>
 </html>

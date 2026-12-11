@@ -450,13 +450,13 @@
       id: 1, num: "STAGE 1", title: "Camera Perception",
       color: "#9f3e52", bg: "rgba(159,62,82,.09)", tint: "rgba(159,62,82,.045)", fg: "#881337", bd: "rgba(159,62,82,.28)",
       modules: "Qwen3-VL Backbone (I₀ → c) · LoRA r=64", params: "615.3M params",
-      datasets: ["Puffin-4M", "Puffin-Cam-15M"],
+      datasets: ["Puffin-4M", "Puffin-Cam-15M", "TartanAir", "LaMAR", "MegaDepth", "OpenPano"],
     },
     {
       id: 2, num: "STAGE 2", title: "Spatial Reasoning",
       color: "#5b4d96", bg: "rgba(91,77,150,.09)", tint: "rgba(91,77,150,.045)", fg: "#4c1d95", bd: "rgba(91,77,150,.28)",
       modules: "VLM (r=32) + Frozen DINOv3 + Spatial Fusion", params: "45.2M SGF",
-      datasets: ["VSI-590K", "CoVT", "Puffin-4M"],
+      datasets: ["VSI-590K", "VSI-10K", "CoVT", "Puffin-4M", "SAT", "The Cauldron", "MindCube", "VSR", "BLINK (train)"],
     },
     {
       id: 3, num: "STAGE 3", title: "Generator Alignment",
@@ -468,7 +468,7 @@
       id: 4, num: "STAGE 4", title: "Dense 3D Geometry",
       color: "#2b7a5e", bg: "rgba(43,122,94,.09)", tint: "rgba(43,122,94,.045)", fg: "#14532d", bd: "rgba(43,122,94,.28)",
       modules: "DiT Geo Head (F, ρ, N) · r=64 + Map Emb.", params: "681.1M params",
-      datasets: ["SceneNet-RGBD", "ARKitScenes", "OmniWorld-Game", "TartanAir", "TUM RGB-D", "vKITTI 2", "LaMAR", "MegaDepth"],
+      datasets: ["SceneNet-RGBD", "ARKitScenes", "OmniWorld-Game", "TartanAir", "TUM RGB-D", "vKITTI 2", "LaMAR", "MegaDepth", "NYUv2 (train)", "ETH3D (train)"],
     },
     {
       id: 5, num: "STAGE 5", title: "World Simulation",
@@ -480,7 +480,7 @@
       id: 6, num: "STAGE 6", title: "CoGT Closed Loop",
       color: "#b45309", bg: "rgba(180,83,9,.09)", tint: "rgba(180,83,9,.045)", fg: "#78350f", bd: "rgba(180,83,9,.28)",
       modules: "Map Encoder + Spatial Fusion + Field Fit Loop", params: "26.8M + 45.2M",
-      datasets: ["VSI-590K", "CoVT", "Puffin-4M", "Puffin-Cam-15M"],
+      datasets: ["VSI-590K", "VSI-10K", "CoVT", "Puffin-4M", "Puffin-Cam-15M", "SAT", "MindCube", "VSR", "TartanAir", "LaMAR", "MegaDepth", "OpenPano"],
     },
   ];
   const CORPUS_18 = [
@@ -497,11 +497,20 @@
     { name: "OmniWorld-Game", size: "406K" },
     { name: "uCO3D", size: "237K" },
     { name: "TartanAir", size: "232K" },
+    { name: "SAT", size: "158K" },
     { name: "CoVT", size: "150K" },
+    { name: "The Cauldron", size: "142K" },
     { name: "MegaDepth", size: "130K" },
     { name: "TUM RGB-D", size: "56K" },
     { name: "vKITTI 2", size: "26K" },
     { name: "LaMAR", size: "19K" },
+    { name: "MindCube", size: "10K" },
+    { name: "VSI-10K", size: "9.5K" },
+    { name: "VSR", size: "3.5K" },
+    { name: "BLINK (train)", size: "1.3K" },
+    { name: "NYUv2 (train)", size: "795" },
+    { name: "OpenPano", size: "576" },
+    { name: "ETH3D (train)", size: "376" },
   ];
 
   const trainFlowWrap = document.querySelector(".train-flow-wrap");
@@ -766,7 +775,7 @@
         depth:   { pred: "static/img/dense/dense_gt_0_2.jpg", ref: "static/img/dense/dense_gt_0_1.jpg", name: "Inverse Depth ρ" },
         normals: { pred: "static/img/dense/dense_gt_0_4.jpg", ref: "static/img/dense/dense_gt_0_3.jpg", name: "Surface Normals N" },
       },
-      note: "Zero-shot NYUv2: completes missing Kinect sensor dropouts cleanly with smooth planar bedding & wall normals.",
+      note: "NYUv2 test split: completes missing Kinect sensor dropouts cleanly with smooth planar bedding & wall normals.",
     },
     {
       label: "NYUv2 Living Room",
@@ -793,7 +802,7 @@
         depth:   { pred: "static/img/dense/dense_gt_4_2.jpg", ref: "static/img/dense/dense_gt_4_1.jpg", name: "Inverse Depth ρ" },
         normals: { pred: "static/img/dense/dense_gt_4_4.jpg", ref: "static/img/dense/dense_gt_4_3.jpg", name: "Surface Normals N" },
       },
-      note: "Zero-shot NYUv2 example.",
+      note: "NYUv2 held-out test example.",
     },
   ];
   let geoSceneIdx = 0;
