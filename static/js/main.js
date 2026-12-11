@@ -513,9 +513,60 @@
     { name: "ETH3D (train)", size: "376" },
   ];
 
+  const CORPUS_FAMILIES = [
+    { id: "world",  label: "World Sim",    short: "World",   color: "#2c6ea3", soft: "#dbeafe", totalLabel: "108.8M" },
+    { id: "camera", label: "Camera Pose",  short: "Camera",  color: "#b4535a", soft: "#ffe4e6", totalLabel: "19.3M"  },
+    { id: "geom",   label: "3D Geometry",  short: "3D Geo",  color: "#4d9174", soft: "#dcfce7", totalLabel: "3.1M"   },
+    { id: "reason", label: "Spatial QA",   short: "Spatial", color: "#7363a8", soft: "#ede9fe", totalLabel: "1.1M"   },
+  ];
+  const CORPUS_DATA = [
+    { name: "Puffin-Traj-1M",  count: 102302640, size: "102.3M", unit: "frames",    family: "world",  color: "#2b6292", mods: ["cam", "video"],         desc: "Large-scale 6-DoF camera trajectory sequences used to align the 33B SolarWM-H3 generator with Layer-50 conditioning.", iso: "Held-out Puffin-Traj validation split strictly excluded." },
+    { name: "ScanNet",         count: 2320000,   size: "2.3M",   unit: "frames",    family: "world",  color: "#3979ad", mods: ["cam", "depth", "video"], desc: "Indoor RGB-D scan trajectories supporting multi-view state prediction and discrete viewpoint synthesis.", iso: "Official ScanNet test/VSI-Bench scenes excluded." },
+    { name: "DL3DV",           count: 2160000,   size: "2.2M",   unit: "frames",    family: "world",  color: "#4a8cc0", mods: ["cam", "depth", "video"], desc: "Real-world 10K multi-view video trajectories for 3D scene consistency and predictive state modeling.", iso: "Validation split held out for discrete/bullet-time eval." },
+    { name: "Static Orbits",   count: 1183104,   size: "1.2M",   unit: "frames",    family: "world",  color: "#5d9ece", mods: ["cam", "video"],         desc: "Multi-camera 360° orbit corpus (ZJU-MoCap, MVHumanNet++, MVImgNet, Mip-NeRF 360, RenderPeople, TnT-360) for fixed-time observation.", iso: "Orbit validation scenes strictly held out." },
+    { name: "RealEstate10K",   count: 595400,    size: "595K",   unit: "frames",    family: "world",  color: "#73aed9", mods: ["cam", "video"],         desc: "Continuous indoor/outdoor camera paths used in generator alignment and V-JEPA 2.1 state-bridge training.", iso: "Test/val sequences disjoint from training." },
+    { name: "uCO3D",           count: 237000,    size: "237K",   unit: "frames",    family: "world",  color: "#8dc0e4", mods: ["cam", "video"],         desc: "Object-centric 360° turntable trajectories supporting wide-angle bullet-time synthesis.", iso: "Validation clips strictly held out." },
+
+    { name: "Puffin-Cam-15M",  count: 15338221,  size: "15.3M",  unit: "samples",   family: "camera", color: "#a6454d", mods: ["cam", "field"],         desc: "Image-text-camera triplets with gravity-referenced roll, pitch, vFoV, and spatial captions.", iso: "Holdout shard 9 strictly excluded." },
+    { name: "Puffin-4M",       count: 4000000,   size: "4.0M",   unit: "samples",   family: "camera", color: "#c26363", mods: ["cam", "field", "qa"],   desc: "Multimodal camera understanding, reasoning chains, and cross-view pairs connecting perception and QA.", iso: "Cross-view 128-clip test split excluded." },
+    { name: "OpenPano",        count: 576,       size: "576",    unit: "images",    family: "camera", color: "#d98b88", mods: ["cam", "field"],         desc: "Panoramic camera calibration crops providing diverse horizon roll and pitch supervision.", iso: "96-image OpenPano dev split excluded." },
+
+    { name: "SceneNet-RGBD",   count: 1799512,   size: "1.8M",   unit: "frames",    family: "geom",   color: "#38725b", mods: ["cam", "depth", "field"], desc: "Synthetic indoor trajectories with exact camera poses, depth, and derived surface normals.", iso: "Training trajectories only." },
+    { name: "ARKitScenes",     count: 432017,    size: "432K",   unit: "frames",    family: "geom",   color: "#438368", mods: ["cam", "depth", "field", "video"], desc: "Real indoor RGB-D handheld scans with LiDAR depth and 6-DoF poses for single- and multi-frame geometry.", iso: "Evaluation clips & VSI test scenes excluded." },
+    { name: "OmniWorld-Game",  count: 406037,    size: "406K",   unit: "frames",    family: "geom",   color: "#4f9476", mods: ["cam", "depth", "video"], desc: "Dynamic 3D game sequences with ground-truth depth, normals, and camera motion.", iso: "Held-out dynamic bullet-time clips excluded." },
+    { name: "TartanAir",       count: 231528,    size: "232K",   unit: "frames",    family: "geom",   color: "#5ca485", mods: ["cam", "depth", "field", "video"], desc: "Photorealistic synthetic flights providing dense depth, normals, and 3-DoF camera calibration (+91.6K cam split).", iso: "2,000-image calibration test set & 100-frame val excluded." },
+    { name: "MegaDepth",       count: 130000,    size: "130K",   unit: "images",    family: "geom",   color: "#6bb393", mods: ["cam", "depth", "field"], desc: "Outdoor SfM landmarks providing vFoV perspective-field supervision and dense depth.", iso: "2,000-image MegaDepth test split strictly excluded." },
+    { name: "TUM RGB-D",       count: 56060,     size: "56K",    unit: "frames",    family: "geom",   color: "#7cc0a2", mods: ["cam", "depth", "video"], desc: "Real indoor RGB-D sequences with accurate sensor trajectories and depth.", iso: "Training sequences only." },
+    { name: "vKITTI 2",        count: 25780,     size: "26K",    unit: "frames",    family: "geom",   color: "#8eccb1", mods: ["cam", "depth", "field", "video"], desc: "Outdoor driving sequences supervising far-range metric depth, normals, and camera fields.", iso: "100-frame held-out val split excluded." },
+    { name: "LaMAR",           count: 19250,     size: "19K",    unit: "images",    family: "geom",   color: "#a0d7bf", mods: ["cam", "field"],         desc: "AR localization scenes supplying gravity-aligned perspective fields and 3-DoF camera labels (+21K cam split).", iso: "2,000-image LaMAR test split strictly excluded." },
+    { name: "NYUv2 (train)",   count: 795,       size: "795",    unit: "images",    family: "geom",   color: "#b4e1cd", mods: ["depth", "field"],       desc: "Official NYUv2 labeled training split (795 RGB-D frames) used in Stage 4 dense geometry supervision.", iso: "Strictly disjoint from all 654 NYUv2 test images." },
+    { name: "ETH3D (train)",   count: 376,       size: "376",    unit: "frames",    family: "geom",   color: "#c8ebdb", mods: ["cam", "depth", "field"], desc: "High-precision laser-scanned DSLR geometry training split in Stage 4.", iso: "Strictly disjoint from 78 held-out ETH3D val frames." },
+
+    { name: "VSI-590K",        count: 590000,    size: "590K",   unit: "QA pairs",  family: "reason", color: "#55458a", mods: ["qa", "video"],          desc: "Video and image spatial intelligence QA corpus covering distance, size, counting, and layout.", iso: "Zero overlap with 288 official VSI-Bench test videos." },
+    { name: "SAT",             count: 158089,    size: "158K",   unit: "QA pairs",  family: "reason", color: "#65549b", mods: ["qa"],                   desc: "Spatial Alignment & Transformation QA covering single-view and multi-view ego/object relations.", iso: "Training split strictly isolated from eval benchmarks." },
+    { name: "CoVT",            count: 150000,    size: "150K",   unit: "QA pairs",  family: "reason", color: "#7665ab", mods: ["qa"],                   desc: "Chain-of-Visual-Thought spatial reasoning supervision with dense geometric grounding.", iso: "Strictly disjoint from CV-Bench, VSI, MMSI, BLINK." },
+    { name: "The Cauldron",    count: 141760,    size: "142K",   unit: "QA pairs",  family: "reason", color: "#8777ba", mods: ["qa"],                   desc: "General and spatial visual-question-answering replay preserving broad multimodal reasoning.", iso: "No overlap with spatial benchmark test sets." },
+    { name: "MindCube",        count: 10000,     size: "10K",    unit: "QA pairs",  family: "reason", color: "#988ac9", mods: ["qa"],                   desc: "Native 2–4 view cross-camera mental rotation and relative pose reasoning.", iso: "Disjoint from MMSI-Bench and held-out dev items." },
+    { name: "VSI-10K",         count: 9514,      size: "9.5K",   unit: "QA pairs",  family: "reason", color: "#a89cd6", mods: ["qa", "video"],          desc: "Official VSI training split with standardized metric templates across 32-frame video walkthroughs.", iso: "Zero scene overlap with all 288 VSI-Bench test videos." },
+    { name: "VSR",             count: 3454,      size: "3.5K",   unit: "QA pairs",  family: "reason", color: "#b9afe2", mods: ["qa"],                   desc: "Visual Spatial Reasoning binary relation dataset grounding spatial prepositions.", iso: "Training split only; held-out eval isolated." },
+    { name: "BLINK (train)",   count: 1301,      size: "1.3K",   unit: "QA pairs",  family: "reason", color: "#cac2ed", mods: ["qa"],                   desc: "BLINK label-replay training subset across perceptual and correspondence subtasks.", iso: "Strictly disjoint from held-out 600-question BLINK cohort." },
+  ];
+
   const trainFlowWrap = document.querySelector(".train-flow-wrap");
   const trainGrid = document.getElementById("train-grid");
-  const corpusGrid = document.getElementById("corpus-grid");
+  const corpusExplorer = document.getElementById("corpus-explorer");
+  const sunburstSvg = document.getElementById("corpus-sunburst");
+  const sunburstLegend = document.getElementById("sunburst-legend");
+  const sbHoverTip = document.getElementById("sb-hover-tip");
+  const hubVal = document.getElementById("hub-val");
+  const hubLbl = document.getElementById("hub-lbl");
+  const hubSub = document.getElementById("hub-sub");
+  const corpusInspector = document.getElementById("corpus-inspector");
+  const cbarTitle = document.getElementById("cbar-title");
+  const cbarSub = document.getElementById("cbar-sub");
+  const cbarList = document.getElementById("cbar-list");
+  const cbarModTitle = document.getElementById("cbar-mod-title");
+  const cbarModList = document.getElementById("cbar-mod-list");
   const trainBadge = document.getElementById("train-stage-badge");
   const trainWires = [...document.querySelectorAll(".train-wires-svg .t-wire")];
   let selectedStage = null;
@@ -546,48 +597,351 @@
     });
   }
 
-  if (trainGrid && corpusGrid) {
+  if (trainGrid && corpusExplorer && sunburstSvg) {
     const play = document.getElementById("train-play");
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let selectedDataset = null;
+    let selectedFamily = null;
     let sequenceTimer = null;
     const shell = trainFlowWrap.closest(".train-shell");
     let entered = false;
     let playing = false;
     let viewportFrame = 0;
 
+    // Build two-ring SVG sunburst (inner = 4 families, outer = 27 datasets on log10 weight)
+    const CX = 230, CY = 230, R0 = 82, R1 = 148, R2 = 216;
+    const famMap = Object.fromEntries(CORPUS_FAMILIES.map((f) => [f.id, f]));
+    const dsMap = Object.fromEntries(CORPUS_DATA.map((d) => [d.name, d]));
+    const logW = (n) => Math.max(0.45, Math.log10(n) - 1.75);
+    const totalLogW = CORPUS_DATA.reduce((s, d) => s + logW(d.count), 0);
+
+    function arcPath(rIn, rOut, a0Deg, a1Deg) {
+      const a0 = (a0Deg - 90) * Math.PI / 180;
+      const a1 = (a1Deg - 90) * Math.PI / 180;
+      const large = (a1Deg - a0Deg) > 180 ? 1 : 0;
+      const x0o = CX + rOut * Math.cos(a0), y0o = CY + rOut * Math.sin(a0);
+      const x1o = CX + rOut * Math.cos(a1), y1o = CY + rOut * Math.sin(a1);
+      const x1i = CX + rIn  * Math.cos(a1), y1i = CY + rIn  * Math.sin(a1);
+      const x0i = CX + rIn  * Math.cos(a0), y0i = CY + rIn  * Math.sin(a0);
+      return `M ${x0o.toFixed(2)} ${y0o.toFixed(2)} A ${rOut} ${rOut} 0 ${large} 1 ${x1o.toFixed(2)} ${y1o.toFixed(2)} L ${x1i.toFixed(2)} ${y1i.toFixed(2)} A ${rIn} ${rIn} 0 ${large} 0 ${x0i.toFixed(2)} ${y0i.toFixed(2)} Z`;
+    }
+
+    const ns = "http://www.w3.org/2000/svg";
+    let curAng = 0;
+    const outerEls = new Map();
+    const innerEls = new Map();
+
+    CORPUS_FAMILIES.forEach((fam) => {
+      const fItems = CORPUS_DATA.filter((d) => d.family === fam.id);
+      const fWeight = fItems.reduce((s, d) => s + logW(d.count), 0);
+      const fSpan = (fWeight / totalLogW) * 360;
+      const famStart = curAng;
+
+      // Inner family sector
+      const inPath = document.createElementNS(ns, "path");
+      inPath.setAttribute("d", arcPath(R0, R1 - 2, famStart, famStart + fSpan));
+      inPath.setAttribute("fill", fam.color);
+      inPath.setAttribute("fill-opacity", "0.84");
+      inPath.setAttribute("stroke", "#ffffff");
+      inPath.setAttribute("stroke-width", "2");
+      inPath.setAttribute("class", "sb-wedge sb-inner");
+      inPath.setAttribute("tabindex", "0");
+      inPath.setAttribute("role", "button");
+      inPath.setAttribute("aria-label", `${fam.label}: ${fam.totalLabel}`);
+      inPath.dataset.fam = fam.id;
+      inPath.addEventListener("click", () => select(null, null, selectedFamily === fam.id ? null : fam.id));
+      inPath.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inPath.click(); } });
+      sunburstSvg.appendChild(inPath);
+      innerEls.set(fam.id, inPath);
+
+      // Family label inside inner ring
+      const midRad = ((famStart + fSpan / 2) - 90) * Math.PI / 180;
+      const rTxt = (R0 + R1 - 2) / 2;
+      const tx = CX + rTxt * Math.cos(midRad), ty = CY + rTxt * Math.sin(midRad);
+      const lbl = document.createElementNS(ns, "text");
+      lbl.setAttribute("x", tx.toFixed(1));
+      lbl.setAttribute("y", (ty - 4).toFixed(1));
+      lbl.setAttribute("text-anchor", "middle");
+      lbl.setAttribute("fill", "#ffffff");
+      lbl.setAttribute("font-size", "10.5");
+      lbl.setAttribute("font-weight", "700");
+      lbl.setAttribute("pointer-events", "none");
+      lbl.textContent = fam.short;
+      const lbl2 = document.createElementNS(ns, "text");
+      lbl2.setAttribute("x", tx.toFixed(1));
+      lbl2.setAttribute("y", (ty + 9).toFixed(1));
+      lbl2.setAttribute("text-anchor", "middle");
+      lbl2.setAttribute("fill", "rgba(255,255,255,0.92)");
+      lbl2.setAttribute("font-size", "9.5");
+      lbl2.setAttribute("font-weight", "600");
+      lbl2.setAttribute("pointer-events", "none");
+      lbl2.textContent = fam.totalLabel;
+      sunburstSvg.appendChild(lbl);
+      sunburstSvg.appendChild(lbl2);
+      inPath.addEventListener("mouseenter", () => {
+        if (sbHoverTip) { sbHoverTip.textContent = `${fam.label} · ${fam.totalLabel}`; sbHoverTip.classList.add("show"); }
+      });
+      inPath.addEventListener("mouseleave", () => { sbHoverTip?.classList.remove("show"); });
+
+      // Outer dataset sectors
+      let dsAng = famStart;
+      fItems.forEach((ds) => {
+        const dSpan = (logW(ds.count) / totalLogW) * 360;
+        const outPath = document.createElementNS(ns, "path");
+        outPath.setAttribute("d", arcPath(R1, R2, dsAng, dsAng + dSpan));
+        outPath.setAttribute("fill", ds.color);
+        outPath.setAttribute("stroke", "#ffffff");
+        outPath.setAttribute("stroke-width", "1.5");
+        outPath.setAttribute("class", "sb-wedge sb-outer");
+        outPath.setAttribute("tabindex", "0");
+        outPath.setAttribute("role", "button");
+        outPath.setAttribute("aria-label", `${ds.name} (${ds.size} ${ds.unit})`);
+        outPath.dataset.ds = ds.name;
+        const title = document.createElementNS(ns, "title");
+        title.textContent = `${ds.name} · ${ds.size} ${ds.unit}`;
+        outPath.appendChild(title);
+        outPath.addEventListener("mouseenter", () => {
+          if (sbHoverTip) { sbHoverTip.textContent = `${ds.name} · ${ds.size} ${ds.unit}`; sbHoverTip.classList.add("show"); }
+        });
+        outPath.addEventListener("mouseleave", () => { sbHoverTip?.classList.remove("show"); });
+        outPath.addEventListener("click", () => select(null, selectedDataset === ds.name ? null : ds.name, null));
+        outPath.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); outPath.click(); } });
+        sunburstSvg.appendChild(outPath);
+        outerEls.set(ds.name, outPath);
+        dsAng += dSpan;
+      });
+
+      curAng += fSpan;
+    });
+
+    // Build legend buttons
+    if (sunburstLegend) {
+      CORPUS_FAMILIES.forEach((fam) => {
+        const cnt = CORPUS_DATA.filter((d) => d.family === fam.id).length;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sb-leg-btn";
+        btn.dataset.fam = fam.id;
+        btn.style.setProperty("--leg-color", fam.color);
+        btn.innerHTML = `<span class="l-left"><span class="l-sw"></span><span class="l-nm">${fam.label}</span></span><span class="l-sz">${cnt} · ${fam.totalLabel}</span>`;
+        btn.addEventListener("click", () => select(null, null, selectedFamily === fam.id ? null : fam.id));
+        sunburstLegend.appendChild(btn);
+      });
+    }
+
+    const MOD_BARS = [
+      { key: "cam",   label: "Camera Pose",        color: "#b4535a" },
+      { key: "depth", label: "Depth & Normals",    color: "#4d9174" },
+      { key: "field", label: "Perspective Field",  color: "#d97706" },
+      { key: "video", label: "Video / 3D Orbit",   color: "#2c6ea3" },
+      { key: "qa",    label: "3D Spatial QA",      color: "#7363a8" },
+    ];
+
     function finishSequence() {
       clearTimeout(sequenceTimer);
-      shell.querySelectorAll(".train-pending").forEach(el => el.classList.remove("train-pending"));
+      shell.querySelectorAll(".train-pending").forEach((el) => el.classList.remove("train-pending"));
       playing = false;
       play.textContent = "Replay stages";
     }
 
-    function select(stage, dataset) {
+    function renderInspectorAndBars(activeSet) {
+      const activeList = CORPUS_DATA.filter((d) => activeSet.has(d.name));
+      if (selectedDataset && dsMap[selectedDataset]) {
+        const d = dsMap[selectedDataset];
+        const fam = famMap[d.family];
+        const usedStages = TRAIN_STAGES.filter((st) => st.datasets.includes(d.name));
+        corpusInspector.style.setProperty("--insp-color", d.color);
+        corpusInspector.style.setProperty("--insp-bg", fam.soft);
+        corpusInspector.innerHTML = `
+          <div class="ci-top">
+            <div class="ci-title-row">
+              <span class="ci-name">${d.name}</span>
+              <span class="ci-fam-pill">${fam.label}</span>
+              <span class="ci-size">${d.count.toLocaleString()} ${d.unit}</span>
+            </div>
+            <button type="button" class="ci-reset" id="ci-reset-btn">Reset</button>
+          </div>
+          <p class="ci-desc">${d.desc}</p>
+          <div class="ci-meta-row">
+            ${usedStages.map((st) => `<button type="button" class="ci-stage-tag" data-jump-stage="${st.id}">${st.num}: ${st.title}</button>`).join("")}
+            <span class="ci-iso">${d.iso}</span>
+          </div>`;
+      } else if (selectedStage) {
+        const st = selectedStage;
+        corpusInspector.style.setProperty("--insp-color", st.color);
+        corpusInspector.style.setProperty("--insp-bg", st.bg);
+        corpusInspector.innerHTML = `
+          <div class="ci-top">
+            <div class="ci-title-row">
+              <span class="ci-name">${st.num} · ${st.title}</span>
+              <span class="ci-fam-pill">${st.params}</span>
+            </div>
+            <button type="button" class="ci-reset" id="ci-reset-btn">Show all 27</button>
+          </div>
+          <p class="ci-desc"><b>Modules:</b> ${st.modules}. Trains on <b>${activeList.length}</b> datasets (${st.datasets.join(", ")}).</p>`;
+      } else if (selectedFamily && famMap[selectedFamily]) {
+        const fam = famMap[selectedFamily];
+        corpusInspector.style.setProperty("--insp-color", fam.color);
+        corpusInspector.style.setProperty("--insp-bg", fam.soft);
+        corpusInspector.innerHTML = `
+          <div class="ci-top">
+            <div class="ci-title-row">
+              <span class="ci-name">${fam.label}</span>
+              <span class="ci-fam-pill">${activeList.length} datasets</span>
+              <span class="ci-size">${fam.totalLabel}</span>
+            </div>
+            <button type="button" class="ci-reset" id="ci-reset-btn">Show all 27</button>
+          </div>
+          <p class="ci-desc">Click any dataset wedge in the outer ring or bar below to inspect per-dataset sample counts, stage usage, and train/test isolation.</p>`;
+      } else {
+        corpusInspector.style.setProperty("--insp-color", "var(--navy)");
+        corpusInspector.style.setProperty("--insp-bg", "#eff6ff");
+        corpusInspector.innerHTML = `
+          <div class="ci-top">
+            <div class="ci-title-row">
+              <span class="ci-name">Unified 27-Dataset Corpus</span>
+              <span class="ci-fam-pill">132.3M samples &amp; frames</span>
+            </div>
+          </div>
+          <p class="ci-desc">Select any sector in the two-ring sunburst, any stage card above, or any bar below to inspect dataset scale, supervision signals, and strict benchmark isolation.</p>`;
+      }
+
+      document.getElementById("ci-reset-btn")?.addEventListener("click", () => select(null, null, null));
+      corpusInspector.querySelectorAll("[data-jump-stage]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const st = TRAIN_STAGES.find((s) => s.id === Number(btn.dataset.jumpStage));
+          if (st) select(st, null, null);
+        });
+      });
+
+      // Active dataset bars (sorted descending by count; when a dataset is clicked, show its family so it stays visible!)
+      if (cbarTitle && cbarList) {
+        const barScope = selectedStage
+          ? activeList
+          : selectedFamily
+          ? activeList
+          : selectedDataset && dsMap[selectedDataset]
+          ? CORPUS_DATA.filter((d) => d.family === dsMap[selectedDataset].family)
+          : [...CORPUS_DATA];
+        barScope.sort((a, b) => b.count - a.count);
+
+        cbarTitle.textContent = selectedStage
+          ? `${selectedStage.num} datasets (${barScope.length})`
+          : selectedFamily
+          ? `${famMap[selectedFamily].label} (${barScope.length})`
+          : selectedDataset && dsMap[selectedDataset]
+          ? `${famMap[dsMap[selectedDataset].family].label} datasets (${barScope.length})`
+          : `All 27 training datasets (log scale)`;
+        cbarSub.textContent = selectedDataset ? `Selected: ${selectedDataset}` : "Click a bar to inspect";
+        cbarList.innerHTML = "";
+        barScope.forEach((d) => {
+          const pct = Math.max(6, Math.min(100, ((Math.log10(d.count) - 2.0) / 6.1) * 100));
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isLit = selectedDataset ? d.name === selectedDataset : activeSet.has(d.name);
+          btn.className = "cbar-row" + (selectedDataset === d.name ? " on" : "") + (!isLit ? " dim" : "");
+          btn.innerHTML = `<span class="cbar-name">${d.name}</span><span class="cbar-track"><span class="cbar-fill" style="width:${pct.toFixed(1)}%;background:${d.color}"></span></span><span class="cbar-val">${d.size}</span>`;
+          btn.addEventListener("click", () => select(null, selectedDataset === d.name ? null : d.name, null));
+          cbarList.appendChild(btn);
+        });
+      }
+
+      // Supervision modality breakdown bars
+      if (cbarModList) {
+        const scope = selectedDataset && dsMap[selectedDataset]
+          ? CORPUS_DATA.filter((d) => d.family === dsMap[selectedDataset].family)
+          : (activeList.length ? activeList : CORPUS_DATA);
+        if (cbarModTitle) {
+          cbarModTitle.textContent = selectedStage
+            ? `Supervision signals (${selectedStage.num})`
+            : selectedFamily
+            ? `Supervision signals (${famMap[selectedFamily].label})`
+            : selectedDataset && dsMap[selectedDataset]
+            ? `Supervision signals (${famMap[dsMap[selectedDataset].family].label})`
+            : `Supervision signals across 27 datasets`;
+        }
+        cbarModList.innerHTML = "";
+        MOD_BARS.forEach((m) => {
+          const cnt = scope.filter((d) => d.mods.includes(m.key)).length;
+          const pct = Math.round((cnt / scope.length) * 100);
+          const hasInSelected = selectedDataset && dsMap[selectedDataset] ? dsMap[selectedDataset].mods.includes(m.key) : true;
+          const row = document.createElement("div");
+          row.className = "cbar-row static" + (!hasInSelected ? " dim" : "");
+          row.innerHTML = `<span class="cbar-name">${m.label}</span><span class="cbar-track"><span class="cbar-fill" style="width:${Math.max(4, pct)}%;background:${m.color}"></span></span><span class="cbar-val">${cnt}/${scope.length}</span>`;
+          cbarModList.appendChild(row);
+        });
+      }
+    }
+
+    function select(stage, dataset, family = null) {
       finishSequence();
       selectedStage = stage;
       selectedDataset = dataset;
-      const stages = stage ? [stage] : TRAIN_STAGES.filter(st => st.datasets.includes(dataset));
-      const stageIds = stages.map(st => st.id);
-      const focused = Boolean(stage || dataset);
-      [trainGrid, corpusGrid, trainFlowWrap].forEach(el => el.classList.toggle("has-focus", focused));
+      selectedFamily = family;
+
+      const stages = stage ? [stage] : dataset ? TRAIN_STAGES.filter((st) => st.datasets.includes(dataset)) : [];
+      const stageIds = stages.map((st) => st.id);
+      const focused = Boolean(stage || dataset || family);
+
+      let activeSet;
+      if (stage) activeSet = new Set(stage.datasets);
+      else if (dataset) activeSet = new Set([dataset]);
+      else if (family) activeSet = new Set(CORPUS_DATA.filter((d) => d.family === family).map((d) => d.name));
+      else activeSet = new Set(CORPUS_DATA.map((d) => d.name));
+
+      [trainGrid, trainFlowWrap].forEach((el) => el.classList.toggle("has-focus", Boolean(stage || dataset)));
       for (const card of trainGrid.children) {
         card.classList.toggle("lit", stageIds.includes(Number(card.dataset.sid)));
         card.setAttribute("aria-pressed", String(Number(card.dataset.sid) === stage?.id));
       }
-      for (const pill of corpusGrid.children) {
-        const name = pill.dataset.ds;
-        pill.classList.toggle("lit", stage ? stage.datasets.includes(name) : name === dataset);
-        pill.setAttribute("aria-pressed", String(name === dataset));
-        pill.style.setProperty("--lit-color", stage?.color || "var(--navy)");
-      }
-      trainWires.forEach(wire => {
+      trainWires.forEach((wire) => {
         const ends = wire.dataset.stages.split(",").map(Number);
         wire.classList.toggle("lit", Boolean(stage && ends.includes(stage.id)));
       });
-      trainBadge.textContent = stage ? `${stage.num} · ${stage.title} · ${stage.datasets.length} datasets`
-        : dataset ? `${dataset} · Stage ${stageIds.join(", ")}`
-        : "Select a stage or dataset to see its connections";
+
+      outerEls.forEach((el, name) => {
+        const hit = activeSet.has(name);
+        el.classList.toggle("dim", focused && !hit);
+        el.classList.toggle("active", focused && hit);
+      });
+      innerEls.forEach((el, fid) => {
+        const hit = family ? fid === family : dataset ? dsMap[dataset]?.family === fid : stage ? CORPUS_DATA.some((d) => d.family === fid && activeSet.has(d.name)) : false;
+        el.classList.toggle("dim", focused && !hit);
+        el.classList.toggle("active", focused && hit);
+      });
+      sunburstLegend?.querySelectorAll(".sb-leg-btn").forEach((b) => {
+        b.classList.toggle("on", family ? b.dataset.fam === family : dataset ? dsMap[dataset]?.family === b.dataset.fam : false);
+      });
+
+      if (dataset && dsMap[dataset]) {
+        const d = dsMap[dataset];
+        hubVal.textContent = d.size;
+        hubLbl.textContent = d.name;
+        hubSub.textContent = d.unit;
+      } else if (family && famMap[family]) {
+        const f = famMap[family];
+        hubVal.textContent = f.totalLabel;
+        hubLbl.textContent = f.label;
+        hubSub.textContent = `${activeSet.size} datasets`;
+      } else if (stage) {
+        hubVal.textContent = `${activeSet.size}`;
+        hubLbl.textContent = stage.title;
+        hubSub.textContent = stage.num;
+      } else {
+        hubVal.textContent = "132.3M";
+        hubLbl.textContent = "samples & frames";
+        hubSub.textContent = "27 datasets";
+      }
+
+      trainBadge.textContent = stage
+        ? `${stage.num} · ${stage.title} · ${stage.datasets.length} datasets`
+        : dataset
+        ? `${dataset} · Stage ${stageIds.join(", ")}`
+        : family
+        ? `${famMap[family].label} · ${activeSet.size} datasets`
+        : "Click a stage, sunburst sector, or bar to inspect dataset details";
+
+      renderInspectorAndBars(activeSet);
     }
 
     TRAIN_STAGES.forEach((st) => {
@@ -610,7 +964,7 @@
         <h4>${st.title}</h4>
         <div class="mod">${st.modules}</div>
         <div class="dat"><b>Data:</b> ${st.datasets.join(", ")}</div>`;
-      c.addEventListener("click", () => select(selectedStage === st ? null : st, null));
+      c.addEventListener("click", () => select(selectedStage === st ? null : st, null, null));
       c.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -625,22 +979,12 @@
       trainResize.observe(trainGrid);
       Array.from(trainGrid.children).forEach((card) => trainResize.observe(card));
     }
-    CORPUS_18.forEach((ds) => {
-      const p = document.createElement("button");
-      p.type = "button";
-      p.className = "ds-pill";
-      p.dataset.ds = ds.name;
-      p.setAttribute("aria-pressed", "false");
-      p.innerHTML = `<span class="n">${ds.name}</span><span class="sz">${ds.size}</span>`;
-      p.addEventListener("click", () => select(null, selectedDataset === ds.name ? null : ds.name));
-      corpusGrid.appendChild(p);
-    });
+
+    renderInspectorAndBars(new Set(CORPUS_DATA.map((d) => d.name)));
 
     const groups = TRAIN_STAGES.map((st, i) => [
       trainGrid.children[i],
-      ...trainWires.filter(w => Number(w.dataset.stages.split(",")[1]) === st.id),
-      ...Array.from(corpusGrid.children).filter(p =>
-        TRAIN_STAGES.find(s => s.datasets.includes(p.dataset.ds)) === st),
+      ...trainWires.filter((w) => Number(w.dataset.stages.split(",")[1]) === st.id),
     ]);
 
     function prepareSequence() {

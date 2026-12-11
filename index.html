@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=56-fb-grid">
+<link rel="stylesheet" href="static/css/style.css?v=57-sunburst">
 </head>
 <body>
 
@@ -402,9 +402,39 @@
 
       <div class="train-corpus-head">
         <span>Training datasets · Evaluation test splits strictly excluded</span>
-        <span id="train-stage-badge">Select a stage or dataset to see its connections</span>
+        <span id="train-stage-badge">Click a stage, sunburst sector, or bar to inspect dataset details</span>
       </div>
-      <div class="corpus-grid" id="corpus-grid"></div>
+      <div class="corpus-explorer" id="corpus-explorer">
+        <div class="sunburst-panel">
+          <div class="sunburst-stage">
+            <svg id="corpus-sunburst" class="sunburst-svg" viewBox="0 0 460 460" role="img" aria-label="Interactive two-ring sunburst of 27 training datasets"></svg>
+            <div class="sunburst-hub" id="sunburst-hub">
+              <div class="hub-val" id="hub-val">132.3M</div>
+              <div class="hub-lbl" id="hub-lbl">samples &amp; frames</div>
+              <div class="hub-sub" id="hub-sub">27 datasets</div>
+            </div>
+            <div class="sb-hover-tip" id="sb-hover-tip"></div>
+          </div>
+          <div class="sunburst-legend" id="sunburst-legend"></div>
+        </div>
+        <div class="corpus-detail-panel">
+          <div class="corpus-inspector" id="corpus-inspector"></div>
+          <div class="corpus-bars-card">
+            <div class="cbar-head">
+              <span id="cbar-title">Datasets in corpus (log scale)</span>
+              <span class="cbar-sub" id="cbar-sub">Click a bar or wedge to inspect</span>
+            </div>
+            <div class="cbar-list" id="cbar-list"></div>
+          </div>
+          <div class="corpus-bars-card">
+            <div class="cbar-head">
+              <span id="cbar-mod-title">Supervision signals across 27 datasets</span>
+              <span class="cbar-sub">Dataset coverage</span>
+            </div>
+            <div class="cbar-list" id="cbar-mod-list"></div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -924,6 +954,6 @@
 <script src="static/js/vendor/three.min.js"></script>
 <script src="static/js/vendor/OrbitControls.js"></script>
 <script src="static/js/demo_data.js?v=4"></script>
-<script src="static/js/main.js?v=59-fb-grid"></script>
+<script src="static/js/main.js?v=60-sunburst"></script>
 </body>
 </html>
