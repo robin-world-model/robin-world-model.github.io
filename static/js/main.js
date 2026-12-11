@@ -743,6 +743,7 @@
     function renderInspectorAndBars(activeSet) {
       const activeList = CORPUS_DATA.filter((d) => activeSet.has(d.name));
       if (selectedDataset && dsMap[selectedDataset]) {
+        corpusInspector.hidden = false;
         const d = dsMap[selectedDataset];
         const fam = famMap[d.family];
         const usedStages = TRAIN_STAGES.filter((st) => st.datasets.includes(d.name));
@@ -763,6 +764,7 @@
             <span class="ci-iso">${d.iso}</span>
           </div>`;
       } else if (selectedStage) {
+        corpusInspector.hidden = false;
         const st = selectedStage;
         corpusInspector.style.setProperty("--insp-color", st.color);
         corpusInspector.style.setProperty("--insp-bg", st.bg);
@@ -776,6 +778,7 @@
           </div>
           <p class="ci-desc"><b>Modules:</b> ${st.modules}. Trains on <b>${activeList.length}</b> datasets (${st.datasets.join(", ")}).</p>`;
       } else if (selectedFamily && famMap[selectedFamily]) {
+        corpusInspector.hidden = false;
         const fam = famMap[selectedFamily];
         corpusInspector.style.setProperty("--insp-color", fam.color);
         corpusInspector.style.setProperty("--insp-bg", fam.soft);
@@ -787,19 +790,10 @@
               <span class="ci-size">${fam.totalLabel}</span>
             </div>
             <button type="button" class="ci-reset" id="ci-reset-btn">Show all 27</button>
-          </div>
-          <p class="ci-desc">Click any dataset wedge in the outer ring or bar below to inspect per-dataset sample counts, stage usage, and train/test isolation.</p>`;
+          </div>`;
       } else {
-        corpusInspector.style.setProperty("--insp-color", "var(--navy)");
-        corpusInspector.style.setProperty("--insp-bg", "#eff6ff");
-        corpusInspector.innerHTML = `
-          <div class="ci-top">
-            <div class="ci-title-row">
-              <span class="ci-name">Unified 27-Dataset Corpus</span>
-              <span class="ci-fam-pill">132.3M samples &amp; frames</span>
-            </div>
-          </div>
-          <p class="ci-desc">Select any sector in the two-ring sunburst, any stage card above, or any bar below to inspect dataset scale, supervision signals, and strict benchmark isolation.</p>`;
+        corpusInspector.hidden = true;
+        corpusInspector.innerHTML = "";
       }
 
       document.getElementById("ci-reset-btn")?.addEventListener("click", () => select(null, null, null));

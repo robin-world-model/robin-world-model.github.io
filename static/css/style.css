@@ -939,7 +939,10 @@ figcaption b { color: var(--ink); }
 .cbar-sub { font: 500 11px/1 var(--mono); color: var(--ink-faint); }
 .cbar-list {
   display: flex; flex-direction: column; gap: 5px;
-  max-height: 318px; overflow-y: auto; padding-right: 4px;
+  max-height: 332px; overflow-y: auto; padding-right: 4px;
+}
+.corpus-detail-panel:has(.corpus-inspector[hidden]) .cbar-list {
+  max-height: 438px;
 }
 .cbar-row {
   display: grid; grid-template-columns: minmax(128px, 162px) minmax(0, 1fr) 54px;
