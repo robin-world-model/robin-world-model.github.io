@@ -261,12 +261,12 @@
     vlm_s0:  { x: 654,  y: 54,  w: 114, h: 118, r: 6, color: "#a78bfa", routes: ["cam", "geo", "qa", "sim"], wires: ["w-vlm-s0", "w-s0-trk"], title: "Shared State S₀", meta: "Layer-50 State · All Tasks", desc: "Base multimodal state before CoGT geometric grounding." },
     vlm_trk: { x: 795,  y: 76,  w: 507, h: 74,  r: 10, color: "#a78bfa", routes: ["cam", "qa"], wires: ["w-s0-trk", "w-fusion-vlm", "w-fit-vlm", "w-vlm-cam", "w-vlm-qa"], title: "Reasoning & Answer Track", meta: "views S′ · question q · <think> · <answer> c A", desc: "Receives grounded tokens H and refined camera ĉ to emit <think> traces, camera c, and answer A." },
 
-    cogt_fus:{ x: 772,  y: 278, w: 158, h: 198, r: 6, color: "#a78bfa", routes: ["qa"], wires: ["w-dino-fusion", "w-sketch-fusion", "w-fusion-vlm"], title: "CoGT · Spatial-Grounded Fusion", meta: "DINO + Sketch → Grounded Tokens H", desc: "Pools generated geometric maps on the 16×16 grid, merges DINOv3 correspondence, and injects tokens H via SGF (Eq. 4)." },
-    cogt_skt:{ x: 942,  y: 278, w: 198, h: 198, r: 6, color: "#34d399", routes: ["cam", "qa"], wires: ["w-geo-sketch", "w-sketch-fusion", "w-sketch-fit"], title: "CoGT · Geometric Sketchpad", meta: "Self-Generated Maps G = (F, ρ, N)", desc: "Holds pixel-aligned perspective field F, normalized inverse depth ρ, and surface normals N fed back from Generation." },
+    cogt_fus:{ x: 772,  y: 278, w: 158, h: 198, r: 6, color: "#a78bfa", routes: ["qa"], wires: ["w-dino-fusion", "w-sketch-fusion", "w-fusion-vlm"], title: "CoGT · Spatial-Grounded Fusion", meta: "DINO + Maps → Grounded Tokens H", desc: "Pools generated geometric maps on the 16×16 grid, merges DINOv3 correspondence, and injects tokens H via SGF." },
+    cogt_skt:{ x: 942,  y: 278, w: 198, h: 198, r: 6, color: "#34d399", routes: ["cam", "qa"], wires: ["w-geo-sketch", "w-sketch-fusion", "w-sketch-fit"], title: "CoGT · Geometric Maps", meta: "Self-Generated Maps G = (F, ρ, N)", desc: "Holds pixel-aligned perspective field F, normalized inverse depth ρ, and surface normals N fed back from Generation." },
     cogt_fit:{ x: 1152, y: 278, w: 140, h: 198, r: 6, color: "#fb7185", routes: ["cam"], wires: ["w-sketch-fit", "w-fit-vlm"], title: "CoGT · Camera-Field Fit", meta: "Residual Gate w_F(E) → Refined ĉ", desc: "Optimizes roll, pitch, and log vFoV against field F and refines camera orientation gated by residual consistency E(c^F)." },
 
     rope:    { x: 292,  y: 696, w: 84,  h: 30,  r: 12, color: "#38bdf8", routes: ["sim"], wires: ["w-in-rope"], title: "Camera-Time RoPE", meta: "Rotary Positional Encoding", desc: "Injects 6-DoF camera trajectory and physical time queries into DiT attention." },
-    dit:     { x: 409,  y: 604, w: 410, h: 174, r: 6,  color: "#38bdf8", routes: ["cam", "geo", "qa", "sim"], wires: ["w-in-rope", "w-ctx-dit", "w-vae-dit", "w-dit-rgb", "w-dit-geo"], title: "Generation · Shared SolarWM-H3 DiT", meta: "Context || Image latents || Noise · DiT blocks", desc: "Diffusion transformer where RGB appearance and geometry tokens cross-attend to image context and each other over 40 Euler steps." },
+    dit:     { x: 409,  y: 604, w: 410, h: 174, r: 6,  color: "#38bdf8", routes: ["cam", "geo", "qa", "sim"], wires: ["w-in-rope", "w-ctx-dit", "w-vae-dit", "w-dit-rgb", "w-dit-geo"], title: "Generation · Shared SolarWM-H3 DiT", meta: "Context || Image latents || Noise · DiT blocks", desc: "Diffusion transformer where RGB appearance and geometry tokens cross-attend to image context and each other (4 steps default; 1-NFE E2E / 10-step geometry)." },
     rgb_head:{ x: 858,  y: 573, w: 64,  h: 46,  r: 5,  color: "#38bdf8", routes: ["sim"], wires: ["w-dit-rgb"], title: "RGB Appearance Head", meta: "RGB Head → Synthesized View Iₖ", desc: "Decodes RGB appearance tokens from shared DiT attention blocks." },
     geo_head:{ x: 858,  y: 700, w: 64,  h: 46,  r: 5,  color: "#34d399", routes: ["cam", "geo", "qa"], wires: ["w-dit-geo"], title: "Dense Geometry Head", meta: "Geo Head → G = (F, ρ, N)", desc: "Jointly decodes perspective field F, inverse depth ρ, and surface normals N." },
     out_rgb: { x: 958,  y: 544, w: 108, h: 127, r: 6,  color: "#38bdf8", routes: ["sim"], wires: ["w-dit-rgb", "w-rgb-sim"], title: "Generated RGB View Iₖ", meta: "RGB Head Output", desc: "Synthesized view at queried camera pose Cₖ and physical time τₖ." },
@@ -274,15 +274,15 @@
     out_geo2:{ x: 958,  y: 675, w: 220, h: 127, r: 6,  color: "#34d399", routes: ["cam", "geo", "qa"], wires: ["w-dit-geo", "w-geo-sketch", "w-geo-3d"], title: "Generated Depth ρ & Normals N", meta: "Geo Head Output", desc: "Hole-free inverse depth and surface normals for 3D lifting and CoGT reasoning." },
 
     cam_in:  { x: 1347, y: 49,  w: 292, h: 80,  r: 5, color: "#fb7185", routes: ["cam"], wires: ["w-vlm-cam"], title: "Camera Perception · Visual & Field", meta: "Image I₀ → Field F", desc: "Predicted horizon and pixel up-vectors overlaid on the input frame." },
-    cam_out: { x: 1649, y: 42,  w: 378, h: 96,  r: 5, color: "#fb7185", routes: ["cam"], wires: ["w-vlm-cam"], title: "Camera Calibration & Active Re-Level", meta: "31/36 #1 · MegaDepth 0.24° / 0.81° / 1.57°", desc: "Outputs roll, pitch, vFoV, elevation category, and active re-leveling feedback (−41.9% error)." },
+    cam_out: { x: 1649, y: 42,  w: 378, h: 96,  r: 5, color: "#fb7185", routes: ["cam"], wires: ["w-vlm-cam"], title: "Camera Calibration & Active Re-Level", meta: "36/36 #1 · MegaDepth 0.24° / 0.81° / 1.57°", desc: "Outputs roll, pitch, vFoV, elevation category, and active re-leveling feedback (−41.9% error)." },
 
-    qa_in:   { x: 1347, y: 205, w: 262, h: 106, r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-vlm-qa"], title: "Spatial Reasoning · Image + Sketchpad", meta: "I₀ + (ρ, N) Sketchpad", desc: "Self-generated depth and surface normals aligned with the observed room." },
-    qa_out:  { x: 1622, y: 213, w: 405, h: 94,  r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-vlm-qa"], title: "Geometry-Grounded Answer", meta: "CV 87.4% · VSI 76.50% · MMSI 37.2% · BLINK 50.08%", desc: "CoGT evidence resolves relative 3D layout where direct inference fails." },
+    qa_in:   { x: 1347, y: 205, w: 262, h: 106, r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-vlm-qa"], title: "Spatial Reasoning · Image + Maps", meta: "I₀ + (F, ρ, N) Maps", desc: "Self-generated depth and surface normals aligned with the observed room." },
+    qa_out:  { x: 1622, y: 213, w: 405, h: 94,  r: 5, color: "#a78bfa", routes: ["qa"], wires: ["w-vlm-qa"], title: "Geometry-Grounded Answer", meta: "CV 87.4% · VSI 76.50% · MMSI 37.2% · BLINK 66.67%", desc: "CoGT evidence resolves relative 3D layout where direct inference fails." },
 
-    geo_in:  { x: 1347, y: 372, w: 680, h: 138, r: 6, color: "#34d399", routes: ["geo"], wires: ["w-geo-3d"], title: "3D Geometry & Uncalibrated Lifting", meta: "NYUv2 δ₁ 0.992 (#1) · Normals 12.3° (#1) · Relᴾ 0.0340", desc: "Jointly generates perspective fields, inverse depth, and normals, lifting intrinsic-free 3D point clouds." },
+    geo_in:  { x: 1347, y: 372, w: 680, h: 138, r: 6, color: "#34d399", routes: ["geo"], wires: ["w-geo-3d"], title: "3D Geometry & Uncalibrated Lifting", meta: "NYUv2 δ₁ 0.987 (#1) · Normals 12.3° (#1) · Relᴾ 0.0337", desc: "Jointly generates perspective fields, inverse depth, and normals, lifting intrinsic-free 3D point clouds." },
 
     sim_in:  { x: 1219, y: 578, w: 138, h: 222, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-rgb-sim"], title: "World Sim · Anchor, JEPA Z & 3D Cloud", meta: "I₀ · JEPA State Z · 3D Cloud X*", desc: "Shared anchor frame paired with V-JEPA 2.1 world state and lifted 3D point cloud." },
-    sim_out: { x: 1381, y: 578, w: 646, h: 222, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-rgb-sim"], title: "Discrete Space & Frozen Time", meta: "WBench 79.0 · WMB 7.98 · JEPA Z (+7.74 dB) · 3D Cloud (0.934)", desc: "Generates discrete viewpoint jumps and fixed-time bullet-time views from one model." },
+    sim_out: { x: 1381, y: 578, w: 646, h: 222, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-rgb-sim"], title: "Discrete Space & Frozen Time", meta: "WBench 81.2 · WMB 8.45 · JEPA Z (+7.74 dB) · 3D Cloud (0.934)", desc: "Generates discrete viewpoint jumps and fixed-time bullet-time views from one model." },
   };
   const ARCH_ROUTES = {
     cam: {
@@ -306,7 +306,7 @@
       wires: ["w-in-text", "w-img-vis", "w-img-dino", "w-enc-vlm", "w-ctx-dit", "w-vlm-s0", "w-s0-trk", "w-dino-fusion", "w-dit-geo", "w-geo-sketch", "w-sketch-fusion", "w-fusion-vlm", "w-vlm-qa"],
       color: "#5b4d96",
       title: "Spatial Reasoning via Chain of Geometric Thought",
-      meta: "S' = S + tanh(α)·W_o·softmax(QKᵀ/√d + log(π(S)+ε))V(H)",
+      meta: "S' = S + tanh(α)·W_o·softmax(QKᵀ/√d_h + log(π(S)+ε))V(H)",
       desc: "CoGT feeds generated geometry and DINOv3 features back into Qwen3-VL.",
     },
     sim: {
@@ -314,7 +314,7 @@
       wires: ["w-in-text", "w-img-vis", "w-img-vae", "w-enc-vlm", "w-ctx-dit", "w-vae-dit", "w-vlm-s0", "w-in-rope", "w-dit-rgb", "w-rgb-sim"],
       color: "#2563a8",
       title: "Controllable World Simulation",
-      meta: "Îₖ = R_θ(Z, I, Cₖ, τₖ)  |  V̂ = R_θ(Z, V, {Cₖ}, t*, Ṽ)",
+      meta: "Îₖ = R_θ(Z, I, Cₖ, τₖ)  |  V̂ = R_θ(Z, I*, {Cₖ}, t*, Ṽ)",
       desc: "SolarWM-H3 takes camera and time queries, while V-JEPA 2.1 state guides discrete viewpoint jumps.",
     },
   };
@@ -395,7 +395,7 @@
     { route: "cam", x: 1332, y: 6,   w: 710, h: 150, label: "Camera Perception" },
     { route: "cam", x: 1152, y: 278, w: 140, h: 198, label: "Camera-Field Fit" },
     { route: "qa",  x: 1332, y: 168, w: 710, h: 156, label: "Spatial Reasoning" },
-    { route: "qa",  x: 772,  y: 278, w: 368, h: 198, label: "CoGT Fusion & Sketchpad" },
+    { route: "qa",  x: 772,  y: 278, w: 368, h: 198, label: "CoGT Fusion & Maps" },
     { route: "geo", x: 1332, y: 336, w: 710, h: 184, label: "3D Geometry" },
     { route: "geo", x: 858,  y: 544, w: 320, h: 258, label: "Dense Geometry Outputs" },
     { route: "sim", x: 1204, y: 532, w: 838, h: 282, label: "World Simulation" },
@@ -1121,7 +1121,7 @@
     cvbench: {
       bench: "CV-Bench",
       title: "Single-Image 2D & 3D Geometric QA",
-      sub: "Geometric sketchpads support 2D and 3D questions",
+      sub: "Generated geometric maps support 2D and 3D questions",
       cap: "Examples cover spatial relations, counting, relative depth, and distance.",
       items: [
         {
@@ -1157,32 +1157,32 @@
     blink: {
       bench: "BLINK",
       title: "Fine-Grained Perceptual & 3D Surface Geometry",
-      sub: "Depth, localization, reflectance, and spatial support on the protected600 split",
-      cap: "BLINK validation covers 14 subtasks. CoGT scores 81.12% on spatial relations and 52.99% on reflectance.",
+      sub: "Depth, localization, reflectance, and spatial support on the held-out 600-question cohort",
+      cap: "BLINK validation covers 14 subtasks. CoGT scores 86.96% on spatial relations and 60.47% on reflectance (66.67% overall).",
       items: [
         {
-          title: "Relative Depth", tag: "Task: 75.0% → 82.3%", tagCls: "ok",
+          title: "Relative Depth", tag: "Task: 94.9% / 89.7%", tagCls: "ok",
           rgb: "static/img/reasoning/hd/blink_0_rgb.webp?v=native2",
           maps: "static/img/reasoning/hd/blink_0_maps.webp?v=source-hd2",
           q: "Which circled point on the image is closer to the camera? (A) A is closer (B) B is closer",
           direct: "Direct: (A) A is closer ✓", directCls: "neutral", cogt: "CoGT: (A) A is closer ✓"
         },
         {
-          title: "Object Localization", tag: "Task: 61.5% → 67.2%", tagCls: "ok",
+          title: "Object Localization", tag: "Task: 76.3% / 73.7%", tagCls: "ok",
           rgb: "static/img/reasoning/hd/blink_1_rgb.webp?v=native2",
           maps: "static/img/reasoning/hd/blink_1_maps.webp?v=source-hd2",
           q: "Which bounding box more accurately encloses the cow? (A) Box A (green) (B) Box B (red)",
           direct: "Direct: (A) Box A ✓", directCls: "neutral", cogt: "CoGT: (A) Box A ✓"
         },
         {
-          title: "Relative Reflectance", tag: "Task: 48.5% → 53.0%", tagCls: "ok",
+          title: "Relative Reflectance", tag: "Task: 60.5% (#1)", tagCls: "ok",
           rgb: "static/img/reasoning/hd/blink_2_rgb.webp?v=native2",
           maps: "static/img/reasoning/hd/blink_2_maps.webp?v=source-hd2",
           q: "Ignoring shading, which point has darker surface albedo? (A) A (B) B (C) Same",
           direct: "Direct: (B) B is darker ✓", directCls: "neutral", cogt: "CoGT: (B) B is darker ✓"
         },
         {
-          title: "3D Spatial Relation", tag: "Task: 76.9% → 81.1%", tagCls: "ok",
+          title: "3D Spatial Relation", tag: "Task: 87.0% (#1)", tagCls: "ok",
           rgb: "static/img/reasoning/hd/blink_3_rgb.webp?v=native2",
           maps: "static/img/reasoning/hd/blink_3_maps.webp?v=source-hd2",
           q: "Considering 3D support and depth, is the cat on the chair? (A) yes (B) no",
@@ -1348,7 +1348,7 @@
         </div>
         <div class="sr-msg bot" id="sr-typing" style="display:none">
           <div class="sr-typing-row">
-            <span>Generating CoGT Sketchpad (F, ρ, N)</span>
+            <span>Generating CoGT Geometric Maps (F, ρ, N)</span>
             <span class="sr-typing-dot"></span><span class="sr-typing-dot"></span><span class="sr-typing-dot"></span>
           </div>
           <div class="sr-avatar bot" aria-hidden="true"><img src="static/img/logo.png" alt="Robin-World"></div>
@@ -1359,7 +1359,7 @@
               <span>ROBIN-WORLD · COGT GROUNDED RESPONSE</span>
               <span class="sr-tag ${it.tagCls}">${it.tag}</span>
             </div>
-            ${it.maps ? `<a class="sr-image-link" href="${it.maps}" target="_blank" rel="noopener" aria-label="Open the full-size geometric sketchpads"><img class="sr-maps" src="${it.maps}" alt="F, rho, N geometric sketchpads"></a>` : ""}
+            ${it.maps ? `<a class="sr-image-link" href="${it.maps}" target="_blank" rel="noopener" aria-label="Open the full-size geometric maps"><img class="sr-maps" src="${it.maps}" alt="F, rho, N geometric maps"></a>` : ""}
             ${midHtml}
             <p class="sr-a-txt" id="sr-a-type"></p>
             <div class="sr-ans" id="sr-ans-pills" style="display:none">
@@ -1382,8 +1382,8 @@
     const pillsEl = document.getElementById("sr-ans-pills");
 
     const botSummary = it.maps
-      ? "Conditioning Qwen3-VL on self-generated (F, ρ, N) sketchpad geometry resolves the spatial relation:"
-      : "Fusing 3D sketchpads across frames recovers metric room geometry:";
+      ? "Conditioning Qwen3-VL on self-generated (F, ρ, N) map geometry resolves the spatial relation:"
+      : "Fusing 3D maps across frames recovers metric room geometry:";
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     function* dialogue() {
@@ -2236,7 +2236,7 @@
   const TEASER_BRANCHES = {
     cam: {
       title: "Camera Perception",
-      metric: "31/36 #1",
+      metric: "36/36 #1",
       vid: "static/video/pillars/cam.mp4",
       poster: "static/video/pillars/cam.jpg",
       color: "#9f3e52",
@@ -2248,7 +2248,7 @@
     },
     geo: {
       title: "3D Geometry",
-      metric: "0.992 δ₁ · 12.3°",
+      metric: "0.987 δ₁ · 12.3°",
       vid: "static/video/pillars/geo.mp4?v=2",
       poster: "static/video/pillars/geo.jpg",
       color: "#2b7a5e",
@@ -2272,7 +2272,7 @@
     },
     sim: {
       title: "World Simulation",
-      metric: "79.0 Qual · 7.98 WMB",
+      metric: "81.2 Qual · 8.45 WMB",
       vid: museumDemo?.video || "static/video/pillars/sim.mp4",
       poster: museumDemo?.poster || "static/video/pillars/sim.jpg",
       color: "#2563a8",
