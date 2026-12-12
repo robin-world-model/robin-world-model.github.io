@@ -245,7 +245,7 @@
   const ARCH_BOXES = {
     in_imgs: { x: 20,   y: 50,  w: 226, h: 126, r: 6, color: "#94a3b8", routes: ["cam", "geo", "qa", "sim"], wires: ["w-img-vis", "w-img-dino", "w-img-vae"], title: "Input Images I₀", meta: "Observed RGB / Video Frames", desc: "Input observation frames passed into Vision Encoder, VAE, and DINOv3." },
     in_q:    { x: 26,   y: 212, w: 120, h: 66,  r: 6, color: "#94a3b8", routes: ["qa", "sim"], wires: ["w-in-text"], title: "Caption & Spatial Question q", meta: "Text Prompts", desc: "Text caption and spatial question tokens encoded into shared context T and Understanding." },
-    in_cam:  { x: 18,   y: 342, w: 226, h: 144, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-in-rope"], title: "Continuous Camera Path {Cₖ}", meta: "Cₖ = (Rₖ, tₖ, Kₖ)", desc: "Target 6-DoF camera trajectory injected into the shared SolarWM-H3 DiT via camera-aware RoPE." },
+    in_cam:  { x: 18,   y: 342, w: 226, h: 144, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-in-rope"], title: "Continuous Camera Path {Cₖ}", meta: "Cₖ = (Rₖ, tₖ, Kₖ)", desc: "Target 6-DoF camera trajectory injected into the shared H3 DiT via camera-aware RoPE." },
     in_pose: { x: 24,   y: 580, w: 220, h: 98,  r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-in-rope"], title: "Discrete Pose Queries Cₖ", meta: "Independent Viewpoint Jumps", desc: "Specifies arbitrary target viewpoints Cₖ without generating intermediate frames." },
     in_time: { x: 24,   y: 696, w: 220, h: 102, r: 6, color: "#38bdf8", routes: ["sim"], wires: ["w-in-rope"], title: "Physical Time Queries τₖ | t*", meta: "Evolving τₖ = tₖ vs. Fixed t*", desc: "Decouples scene time from camera motion for evolving or bullet-time observations." },
 
@@ -266,7 +266,7 @@
     cogt_fit:{ x: 1152, y: 278, w: 140, h: 198, r: 6, color: "#fb7185", routes: ["cam"], wires: ["w-sketch-fit", "w-fit-vlm"], title: "CoGT · Camera-Field Fit", meta: "Residual Gate w_F(E) → Refined ĉ", desc: "Optimizes roll, pitch, and log vFoV against field F and refines camera orientation gated by residual consistency E(c^F)." },
 
     rope:    { x: 292,  y: 696, w: 84,  h: 30,  r: 12, color: "#38bdf8", routes: ["sim"], wires: ["w-in-rope"], title: "Camera-Time RoPE", meta: "Rotary Positional Encoding", desc: "Injects 6-DoF camera trajectory and physical time queries into DiT attention." },
-    dit:     { x: 409,  y: 604, w: 410, h: 174, r: 6,  color: "#38bdf8", routes: ["cam", "geo", "qa", "sim"], wires: ["w-in-rope", "w-ctx-dit", "w-vae-dit", "w-dit-rgb", "w-dit-geo"], title: "Generation · Shared SolarWM-H3 DiT", meta: "Context || Image latents || Noise · DiT blocks", desc: "Diffusion transformer where RGB appearance and geometry tokens cross-attend to image context and each other (4 steps default; 1-NFE E2E / 10-step geometry)." },
+    dit:     { x: 409,  y: 604, w: 410, h: 174, r: 6,  color: "#38bdf8", routes: ["cam", "geo", "qa", "sim"], wires: ["w-in-rope", "w-ctx-dit", "w-vae-dit", "w-dit-rgb", "w-dit-geo"], title: "Generation · Shared H3 DiT", meta: "Context || Image latents || Noise · DiT blocks", desc: "Diffusion transformer where RGB appearance and geometry tokens cross-attend to image context and each other (4 steps default; 1-NFE E2E / 10-step geometry)." },
     rgb_head:{ x: 858,  y: 573, w: 64,  h: 46,  r: 5,  color: "#38bdf8", routes: ["sim"], wires: ["w-dit-rgb"], title: "RGB Appearance Head", meta: "RGB Head → Synthesized View Iₖ", desc: "Decodes RGB appearance tokens from shared DiT attention blocks." },
     geo_head:{ x: 858,  y: 700, w: 64,  h: 46,  r: 5,  color: "#34d399", routes: ["cam", "geo", "qa"], wires: ["w-dit-geo"], title: "Dense Geometry Head", meta: "Geo Head → G = (F, ρ, N)", desc: "Jointly decodes perspective field F, inverse depth ρ, and surface normals N." },
     out_rgb: { x: 958,  y: 544, w: 108, h: 127, r: 6,  color: "#38bdf8", routes: ["sim"], wires: ["w-dit-rgb", "w-rgb-sim"], title: "Generated RGB View Iₖ", meta: "RGB Head Output", desc: "Synthesized view at queried camera pose Cₖ and physical time τₖ." },
@@ -315,7 +315,7 @@
       color: "#2563a8",
       title: "Controllable World Simulation",
       meta: "Îₖ = R_θ(Z, I, Cₖ, τₖ)  |  V̂ = R_θ(Z, I*, {Cₖ}, t*, Ṽ)",
-      desc: "SolarWM-H3 takes camera and time queries, while V-JEPA 2.1 state guides discrete viewpoint jumps.",
+      desc: "H3 takes camera and time queries, while V-JEPA 2.1 state guides discrete viewpoint jumps.",
     },
   };
 
@@ -330,7 +330,7 @@
       archBoard.classList.remove("is-focused");
       archFlows.forEach((f) => f.classList.remove("is-dim"));
       inspTitle.textContent = "Unified Spatial Architecture";
-      inspMeta.textContent = "Qwen3-VL ↔ SolarWM-H3 DiT ↔ CoGT";
+      inspMeta.textContent = "Qwen3-VL ↔ H3 DiT ↔ CoGT";
       inspDesc.textContent = defaultArchDescription;
       return;
     }
@@ -461,7 +461,7 @@
     {
       id: 3, num: "STAGE 3", short: "S3 · Align", title: "Generator Alignment",
       color: "#b47b38", bg: "rgba(180,123,56,.10)", tint: "rgba(180,123,56,.05)", fg: "#784915", bd: "rgba(180,123,56,.30)", soft: "#fef3c7",
-      modules: "33B SolarWM-H3 DiT (Layer-50 + Cam RoPE) · r=384", params: "2.08B params",
+      modules: "33B H3 DiT (Layer-50 + Cam RoPE) · r=384", params: "2.08B params",
       datasets: ["Puffin-Traj-1M", "RealEstate10K"],
     },
     {
@@ -484,7 +484,7 @@
     },
   ];
   const CORPUS_DATA = [
-    { name: "Puffin-Traj-1M",  count: 102302640, size: "102.3M", unit: "frames",    color: "#b47b38", desc: "Large-scale 6-DoF camera trajectory sequences used to align the 33B SolarWM-H3 generator with Layer-50 conditioning.", iso: "Held-out Puffin-Traj validation split strictly excluded." },
+    { name: "Puffin-Traj-1M",  count: 102302640, size: "102.3M", unit: "frames",    color: "#b47b38", desc: "Large-scale 6-DoF camera trajectory sequences used to align the 33B H3 generator with Layer-50 conditioning.", iso: "Held-out Puffin-Traj validation split strictly excluded." },
     { name: "Puffin-Cam-15M",  count: 15338221,  size: "15.3M",  unit: "samples",   color: "#9f3e52", desc: "Image-text-camera triplets with gravity-referenced roll, pitch, vFoV, and spatial captions.", iso: "Holdout shard 9 strictly excluded." },
     { name: "Puffin-4M",       count: 4000000,   size: "4.0M",   unit: "samples",   color: "#b4535a", desc: "Multimodal camera understanding, reasoning chains, and cross-view pairs connecting perception, QA, and CoGT.", iso: "Cross-view 128-clip test split excluded." },
     { name: "ScanNet",         count: 2320000,   size: "2.3M",   unit: "frames",    color: "#0e7490", desc: "Indoor RGB-D scan trajectories supporting multi-view state prediction and discrete viewpoint synthesis.", iso: "Official ScanNet test/VSI-Bench scenes excluded." },
