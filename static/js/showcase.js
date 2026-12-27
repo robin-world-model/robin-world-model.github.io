@@ -83,6 +83,8 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
   function choose(key,index,automatic=false) {
     model.turn(key,index,automatic);
     if (face===key && tile===index && content.childElementCount) return;
+    const previousMap=$(".rw-map-window canvas");
+    if (previousMap) window.RobinGeometryRenderer?.unbind(previousMap);
     if (video) {
       video.onplay=video.onpause=video.ontimeupdate=video.onended=video.onseeked=video.onerror=video.onloadedmetadata=null;
       video.pause();
@@ -205,34 +207,61 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
     // The report has two slightly differently framed inputs. Use separate full
     // views for those pairs so the divider never implies false registration.
     const aligned=item.id!=="racer" && item.id!=="dining";
+    const renderer=window.RobinGeometryRenderer;
     content.innerHTML=
       '<div class="rw-map-window">' +
       '<img class="rw-after" draggable="false" alt="">' +
       '<img class="rw-before" draggable="false" alt="">' +
       (aligned ? '<div class="rw-cut"><span>'+ $icon("m8 8-4 4 4 4m8-8 4 4-4 4")+'</span></div>' +
         '<input class="rw-wipe" type="range" min="0" max="100" value="38" aria-label="Compare RGB and prediction">' : "") +
+      '<canvas hidden></canvas>' +
+      '<span class="rw-map-tip rw-light-tip" hidden><i></i>Drag to relight</span>' +
+      '<span class="rw-map-tip geo-depth-key" hidden>Far <i></i> Near</span>' +
       '</div><div class="rw-map-footer"><strong></strong><div class="rw-extra"></div></div>';
     const before=$(".rw-before"),after=$(".rw-after"),wipe=$(".rw-wipe");
     const controls=$(".rw-extra");
     const divider=$(".rw-cut");
+    const canvas=$(".rw-map-window canvas"), tip=$(".rw-light-tip"), scale=$(".geo-depth-key");
     const labels={rgb:"RGB",depth:"Depth",normals:"Normals"};
+    if (renderer) {
+      labels.relight="Relight";
+      scale.style.setProperty("--geo-key",renderer.gradient(item,false));
+    }
     let prediction=item.mode;
     before.src=item.rgb;
     before.alt=item.title+" · Input RGB";
     $(".rw-map-footer strong").textContent=item.title;
-    function update(position) {
-      mode=position===100 ? "rgb" : prediction;
+    function update(position, relight=false) {
+      mode=relight ? "relight" : position===100 ? "rgb" : prediction;
       controls.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===mode));
-      after.hidden=position===100;
-      before.hidden=position===0;
+      canvas.hidden=tip.hidden=!relight;
+      scale.hidden=!renderer || mode!=="depth" || position>0;
+      after.hidden=relight || position===100;
+      before.hidden=relight || position===0;
       $(".rw-map-window").style.setProperty("--cut",position+"%");
       if (!wipe) return;
-      divider.hidden=position===0 || position===100;
+      wipe.hidden=relight;
+      divider.hidden=relight || position===0 || position===100;
       wipe.value=position;
       wipe.setAttribute("aria-valuetext",position+"% input, "+(100-position)+"% "+labels[prediction]);
       wipe.title="Drag to compare "+labels[prediction]+" with the input";
     }
     function show(key,initial=false) {
+      if (key==="relight") {
+        update(0,true);
+        if (!canvas.dataset.state) renderer.bind(canvas,item,key,{
+          interactive:true,
+          onLight(x,y) {
+            tip.style.setProperty("--lamp",(50+31*x)+"% "+(50-31*y)+"%");
+          },
+          onError() {
+            if (!canvas.isConnected) return;
+            controls.querySelector("[data-view=relight]").hidden=true;
+            if (mode==="relight") show(item.mode,true);
+          }
+        });
+        return;
+      }
       if (key!=="rgb") {
         prediction=key;
         after.src=item[key];
@@ -245,7 +274,8 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
       button.type="button";
       button.textContent=label;
       button.dataset.view=key;
-      button.title={rgb:"Input image",depth:"Inverse depth",normals:"Surface normals"}[key];
+      button.title={rgb:"Input image",depth:"Inverse depth",normals:"Surface normals",
+        relight:"Shade the predicted normals · drag or use arrow keys to move the light"}[key];
       button.onclick=()=>show(key);
       controls.append(button);
     }
@@ -254,6 +284,7 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
       wipe.ondblclick=()=>update(38);
     }
     show(item.mode,true);
+    if (renderer) show("relight");
   }
   function question(item) {
     content.innerHTML=

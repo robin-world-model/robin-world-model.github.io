@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=geometry-3">
-<link rel="stylesheet" href="static/css/showcase.css?v=tetra-3">
+<link rel="stylesheet" href="static/css/style.css?v=geo-4">
+<link rel="stylesheet" href="static/css/showcase.css?v=geo-4">
 </head>
 <body>
 
@@ -593,11 +593,19 @@
       <div class="geo-gallery-heading">
         <h3 id="geo-gallery-title" aria-live="polite"></h3>
         <span class="geo-gallery-count" id="geo-gallery-count"></span>
+        <div class="geo-display" role="group" aria-label="Geometry display">
+          <button type="button" data-style="rendered">Rendered</button>
+          <button type="button" data-style="original">Original maps</button>
+        </div>
       </div>
       <div class="geo-gallery-views" role="group" aria-labelledby="geo-gallery-title">
         <button type="button" data-view="rgb"><img alt=""><span>Input RGB</span></button>
-        <button type="button" data-view="depth"><img alt=""><span>Inverse depth</span></button>
-        <button type="button" data-view="normals"><img alt=""><span>Surface normals</span></button>
+        <button type="button" data-view="depth"><img alt=""><canvas hidden></canvas><span>Inverse depth</span></button>
+        <button type="button" data-view="normals"><img alt=""><canvas hidden></canvas><span>Surface normals</span></button>
+      </div>
+      <div class="geo-guide">
+        <span class="geo-depth-key">Far <i></i> Near</span>
+        <span class="geo-explanation"></span>
       </div>
       <div id="geo-gallery-scenes" role="group" aria-label="Select a geometry example"></div>
     </div>
@@ -1025,7 +1033,8 @@
 <script src="static/js/demo_data.js?v=4"></script>
 <script src="static/js/tetrahedron.js?v=tetra-3"></script>
 <script src="static/js/geometry-examples.js?v=tetra-3"></script>
-<script src="static/js/showcase.js?v=tetra-3"></script>
-<script src="static/js/main.js?v=tetra-3"></script>
+<script src="static/js/geometry-renderer.js?v=geo-4"></script>
+<script src="static/js/showcase.js?v=geo-4"></script>
+<script src="static/js/main.js?v=geo-4"></script>
 </body>
 </html>

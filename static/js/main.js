@@ -1012,28 +1012,96 @@
     setFb(0);
   }
 
-  // The gallery preserves the colors of the original geometry visualizations.
-  // Its inverse depth images are not inputs to the point cloud viewer.
+  // These display-only views use the paper's map figures. The point cloud
+  // viewer below has independent depth data.
   const geoGallery = document.getElementById("geo-gallery");
   const examples = window.RobinGeometryExamples || [];
   const geoViews = [...document.querySelectorAll("#geo-gallery [data-view]")];
+  const geoStyles = [...document.querySelectorAll("#geo-gallery [data-style]")];
   const sceneStrip = document.getElementById("geo-gallery-scenes");
+  const renderer = window.RobinGeometryRenderer;
+  const originalLabels = { rgb: "Input RGB", depth: "Inverse depth", normals: "Surface normals" };
+  const renderLabels = { rgb: "Input RGB", depth: "Relative depth", normals: "Shaded normals" };
+  let geoIndex = 0, rendered = !!renderer;
   function showGeometryExample(index, mode) {
     const scene = examples[index];
     if (!scene) return;
+    geoIndex = index;
+    if (mode) rendered = !!renderer && mode === "relight";
+    const labels = rendered ? renderLabels : originalLabels;
     document.getElementById("geo-gallery-title").textContent = scene.title;
     document.getElementById("geo-gallery-count").textContent = (index + 1) + " / " + examples.length;
+    geoGallery.querySelector(".geo-explanation").textContent = rendered
+      ? "Depth is recolored for contrast. Open the shaded normals and drag to move the light."
+      : "Original maps from the paper. Depth colors indicate relative distance within this scene.";
+    if (renderer) geoGallery.style.setProperty("--geo-key", renderer.gradient(scene, rendered));
+    geoStyles.forEach(button => button.setAttribute("aria-pressed",
+      button.dataset.style === (rendered ? "rendered" : "original")));
     [...sceneStrip.children].forEach((button, i) => button.setAttribute("aria-pressed", i === index));
     geoViews.forEach(button => {
       const view = button.dataset.view;
       const img = button.querySelector("img");
+      const canvas = button.querySelector("canvas");
       img.src = scene[view];
-      img.alt = scene.title + " · " + button.textContent;
-      button.setAttribute("aria-label", "Enlarge " + img.alt);
-      button.classList.toggle("from-showcase", view === mode);
+      img.alt = scene.title + " · " + originalLabels[view];
+      button.querySelector("span").textContent = labels[view];
+      button.setAttribute("aria-label", "Enlarge " + scene.title + " · " + labels[view]);
+      button.classList.toggle("from-showcase", view === (mode === "relight" ? "normals" : mode));
+      if (!canvas) return;
+      img.hidden = rendered;
+      canvas.hidden = !rendered;
+      if (!rendered) return renderer?.unbind(canvas);
+      renderer.bind(canvas, scene, view, {
+        onError() {
+          rendered = false;
+          showGeometryExample(index);
+        }
+      });
     });
   }
+  function enlargeGeometry(button) {
+    const view = button.dataset.view;
+    const preview = document.getElementById("jump-preview");
+    const caption = document.getElementById("jump-preview-caption");
+    const full = document.getElementById("jump-preview-image");
+    const img = button.querySelector("img");
+    full.src = img.src;
+    full.alt = caption.textContent = img.alt;
+    if (img.hidden) {
+      const canvas = document.createElement("canvas");
+      const relight = view === "normals";
+      const scene = examples[geoIndex];
+      caption.textContent = scene.title + " · " + renderLabels[view] +
+        (relight ? " · Drag or use arrow keys to move the light" : " · Brighter is closer");
+      if (relight) canvas.tabIndex = 0;
+      full.hidden = true;
+      full.before(canvas);
+      renderer.bind(canvas, scene, view, {
+        interactive: relight,
+        onError() {
+          canvas.remove();
+          full.hidden = false;
+          caption.textContent = full.alt;
+        }
+      });
+      preview.addEventListener("close", () => {
+        renderer.unbind(canvas);
+        canvas.remove();
+        full.hidden = false;
+      }, { once: true });
+    }
+    preview.showModal();
+    preview.querySelector("canvas[tabindex]")?.focus({ preventScroll: true });
+  }
   if (geoGallery && examples.length) {
+    if (!renderer) {
+      geoGallery.querySelector(".geo-display").hidden = true;
+      geoGallery.querySelector(".geo-depth-key").hidden = true;
+    }
+    geoStyles.forEach(button => button.addEventListener("click", () => {
+      rendered = button.dataset.style === "rendered";
+      showGeometryExample(geoIndex);
+    }));
     examples.forEach((scene, index) => {
       const button = document.createElement("button");
       button.type = "button";
@@ -1046,14 +1114,7 @@
       button.addEventListener("click", () => showGeometryExample(index));
       sceneStrip.append(button);
     });
-    geoViews.forEach(button => button.addEventListener("click", () => {
-      const img = button.querySelector("img");
-      const full = document.getElementById("jump-preview-image");
-      full.src = img.src;
-      full.alt = img.alt;
-      document.getElementById("jump-preview-caption").textContent = img.alt;
-      document.getElementById("jump-preview").showModal();
-    }));
+    geoViews.forEach(button => button.addEventListener("click", () => enlargeGeometry(button)));
     showGeometryExample(0);
     geoGallery.hidden = false;
   }

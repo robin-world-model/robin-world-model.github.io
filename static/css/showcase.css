@@ -149,8 +149,18 @@
 /* Preserve the native frame. Keep the controls outside the predictions. */
 [data-active=geo] .rw-content { display:grid; grid-template-rows:minmax(0,1fr) auto; background:#0d1825; }
 .rw-map-window { position:relative; min-height:0; overflow:hidden; }
-.rw-map-window img {
+.rw-map-window :is(img,canvas) {
   position:absolute; inset:0; width:100%; height:100%; object-fit:contain; user-select:none;
+}
+.rw-map-tip {
+  position:absolute; top:6%; left:3%; display:inline-flex; align-items:center; gap:8px;
+  padding:6px 10px; border:1px solid #ffffff4a; border-radius:9px; pointer-events:none;
+  color:white; background:#0b182ec7; backdrop-filter:blur(8px);
+  font:550 12px/1.25 var(--sans); user-select:none;
+}
+.rw-light-tip i {
+  width:19px; height:19px; border-radius:50%; box-shadow:0 0 6px #b1dcff40;
+  background:radial-gradient(circle at var(--lamp,28% 28%), #fffce4 2%, #ffddad 20%, #4782ad 57%, #0d233d 80%);
 }
 .rw-map-footer {
   display:flex; align-items:center; justify-content:space-between; gap:5px; padding:12px 3%;
@@ -231,7 +241,9 @@
   /* Keep the controls and the following section still during automatic changes. */
   .rw-frame { aspect-ratio:1.25; border-radius:12px; }
   .rw-frame:not(:fullscreen,.rw-wide) .rw-content > video { object-fit:contain; object-position:50% 0; }
-  .rw-map-footer { padding-block:12px; }
+  .rw-map-footer { padding-block:10px; }
+  .rw-map-tip { font-size:11px; padding:5px 8px; gap:6px; }
+  .rw-light-tip i { width:16px; height:16px; }
   .rw-caption { gap:4px; padding:24% 4% 5%; }
   .rw-caption strong { font-size:19px; }
   .rw-caption small,.rw-quiz small { font-size:9px; letter-spacing:1.2px; }
@@ -250,6 +262,11 @@
   .rw-camera-view span { gap:5px; }
   #rw-showcase .rw-choices button { padding:9px 10px; }
   #rw-showcase .rw-more { font-size:13px; }
+}
+@media (max-width:399px) {
+  .rw-map-footer { flex-direction:column; align-items:stretch; gap:7px; padding:7px 3%; }
+  .rw-map-footer strong { text-align:center; }
+  .rw-extra button { flex:1; }
 }
 @media (max-width:365px) {
   .rw-camera strong { font-size:15px; }

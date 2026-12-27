@@ -236,27 +236,42 @@ figcaption b { color: var(--ink); }
 
 /* Paired geometry predictions, with independent, uncropped images. */
 #geo-gallery { margin-bottom: var(--section-gap); }
-.geo-gallery-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+#geo-gallery [hidden], .jump-preview [hidden] { display: none !important; }
+.geo-gallery-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 14px; }
 .geo-gallery-heading h3 { margin: 0; }
-.geo-gallery-count { margin-left: auto; white-space: nowrap; color: var(--p2); font: 600 12px/1.3 var(--mono); }
+.geo-gallery-count { margin-right: auto; white-space: nowrap; color: var(--p2); font: 600 12px/1.3 var(--mono); }
 .geo-gallery-views { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
 #geo-gallery button {
   display: block; min-width: 0; padding: 0; border: 0; border-radius: 7px;
   background: transparent; color: var(--ink-soft); cursor: pointer;
 }
 #geo-gallery button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.geo-display { display: flex; gap: 3px; border-radius: 10px; padding: 3px; background: #eef3f5; }
+#geo-gallery .geo-display button { padding: 8px 13px; font: 600 13px/1.25 var(--sans); white-space: nowrap; }
+#geo-gallery .geo-display button:hover { color: var(--p2); }
+#geo-gallery .geo-display button[aria-pressed=true] { color: #166450; background: white; box-shadow: 0 1px 4px #0e253d20; }
 #geo-gallery [data-view] { cursor: zoom-in; align-self: start; }
 #geo-gallery [data-view]:is(:hover,.from-showcase) { color: var(--p2); }
-.geo-gallery-views img {
+.geo-gallery-views :is(img,canvas) {
   width: 100%; aspect-ratio: 7 / 4; object-fit: contain;
   background: var(--paper-tint); border-radius: 7px;
 }
-.geo-gallery-views button:is(:hover,.from-showcase) img { outline: 2px solid var(--p2); outline-offset: 1px; }
+.geo-gallery-views button:is(:hover,.from-showcase) :is(img,canvas) { outline: 2px solid var(--p2); outline-offset: 1px; }
 .geo-gallery-views span {
   display: flex; align-items: center; justify-content: space-between;
   margin-top: 8px; font: 600 13px/1.3 var(--sans);
 }
 .geo-gallery-views span::after { content: "↗"; color: var(--ink-faint); }
+#geo-gallery canvas[data-state=loading] { visibility: hidden; }
+.geo-guide {
+  display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap;
+  color: var(--ink-soft); font-size: 13px; line-height: 1.45; margin-top: 14px;
+}
+.geo-depth-key { display: inline-flex; align-items: center; gap: 7px; font: 600 12px/1.2 var(--sans); }
+.geo-depth-key i {
+  width: clamp(72px,9vw,114px); height: 8px; background: var(--geo-key); border-radius: 12px;
+  box-shadow: inset 0 0 0 1px #0f172a22;
+}
 #geo-gallery-scenes {
   display: grid; grid-template-columns: repeat(9,minmax(0,1fr));
   gap: clamp(5px,1vw,12px); margin-top: 16px;
@@ -266,11 +281,18 @@ figcaption b { color: var(--ink); }
 #geo-gallery-scenes button[aria-pressed=false]:not(:hover) img { opacity: .76; }
 @media (max-width: 700px) {
   #geo-gallery { padding: 12px; }
-  .geo-gallery-heading { margin-bottom: 9px; }
+  .geo-gallery-heading { margin-bottom: 10px; }
+  .geo-guide { font-size: 12px; margin-top: 10px; }
+  #geo-gallery .geo-display button { flex: 1; padding: 7px 10px; font-size: 12px; }
   .geo-gallery-views { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
   .geo-gallery-views [data-view=rgb] { grid-column: 1/-1; }
   .geo-gallery-views span { font-size: 12px; margin-top: 5px; }
   #geo-gallery-scenes img { aspect-ratio: 1; min-height: 36px; }
+}
+
+@media (max-width: 500px) {
+  .geo-display { flex-basis: 100%; }
+  .geo-gallery-count { margin: 0 0 0 auto; }
 }
 
 /* Interactive Three.js 3D Point Cloud Viewer */
@@ -531,7 +553,12 @@ figcaption b { color: var(--ink); }
   .jump-instruction, .jump-replay { display: none; }
   .jump-route { cursor: default; }
 }
-.jump-preview img { display: block; width: 100%; max-height: 78vh; object-fit: contain; background: #0f172a; }
+.jump-preview :is(img,canvas) { display: block; width: 100%; max-height: 78vh; object-fit: contain; background: #0f172a; }
+.jump-preview canvas[tabindex], .rw-map-window canvas { touch-action: none; cursor: grab; }
+.jump-preview canvas[tabindex]:active, .rw-map-window canvas:active { cursor: grabbing; }
+.jump-preview canvas:focus-visible, #rw-showcase .rw-map-window canvas:focus-visible {
+  outline: 3px solid #54d7bd; outline-offset: -3px;
+}
 .jump-card:focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; }
 .jump-card {
   position: relative; margin: 0; padding: 0; cursor: zoom-in; border-radius: 10px; overflow: hidden;
