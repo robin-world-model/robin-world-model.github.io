@@ -9,8 +9,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=report-26">
-<link rel="stylesheet" href="static/css/showcase.css?v=tetra-2">
+<link rel="stylesheet" href="static/css/style.css?v=geometry-3">
+<link rel="stylesheet" href="static/css/showcase.css?v=tetra-3">
 </head>
 <body>
 
@@ -589,9 +589,22 @@
       <p class="lead">Predicts perspective fields, inverse depth, and surface normals, then lifts 3D point clouds without known camera intrinsics.</p>
     </header>
 
+    <div class="card pad" id="geo-gallery" hidden>
+      <div class="geo-gallery-heading">
+        <h3 id="geo-gallery-title" aria-live="polite"></h3>
+        <span class="geo-gallery-count" id="geo-gallery-count"></span>
+      </div>
+      <div class="geo-gallery-views" role="group" aria-labelledby="geo-gallery-title">
+        <button type="button" data-view="rgb"><img alt=""><span>Input RGB</span></button>
+        <button type="button" data-view="depth"><img alt=""><span>Inverse depth</span></button>
+        <button type="button" data-view="normals"><img alt=""><span>Surface normals</span></button>
+      </div>
+      <div id="geo-gallery-scenes" role="group" aria-label="Select a geometry example"></div>
+    </div>
+
     <div class="grid2 geo-split reveal">
       <div class="card pad" id="geo-card">
-        <h3 style="margin:0;white-space:nowrap">Dense Map Showcase</h3>
+        <h3 style="margin:0">Reference Comparisons</h3>
         <div class="chiprow" style="margin-top:8px">
           <span class="lbl">Scene</span>
           <div class="chips" id="geo-scene-chips"></div>
@@ -647,7 +660,7 @@
           </div>
           <span class="pc3d-badge br">Three.js · Uncalibrated 3D Lift</span>
         </div>
-        <p class="small muted" style="margin:10px 0 0">The point cloud follows the scene selected in Dense Map Showcase.</p>
+        <p class="small muted" style="margin:10px 0 0">Select a scene in Reference Comparisons to update the point cloud.</p>
       </div>
     </div>
   </div>
@@ -1010,8 +1023,9 @@
 <script src="static/js/vendor/three.min.js"></script>
 <script src="static/js/vendor/OrbitControls.js"></script>
 <script src="static/js/demo_data.js?v=4"></script>
-<script src="static/js/tetrahedron.js?v=tetra-2"></script>
-<script src="static/js/showcase.js?v=tetra-2"></script>
-<script src="static/js/main.js?v=tetra-2"></script>
+<script src="static/js/tetrahedron.js?v=tetra-3"></script>
+<script src="static/js/geometry-examples.js?v=tetra-3"></script>
+<script src="static/js/showcase.js?v=tetra-3"></script>
+<script src="static/js/main.js?v=tetra-3"></script>
 </body>
 </html>

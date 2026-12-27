@@ -1012,6 +1012,52 @@
     setFb(0);
   }
 
+  // The gallery preserves the colors of the original geometry visualizations.
+  // Its inverse depth images are not inputs to the point cloud viewer.
+  const geoGallery = document.getElementById("geo-gallery");
+  const examples = window.RobinGeometryExamples || [];
+  const geoViews = [...document.querySelectorAll("#geo-gallery [data-view]")];
+  const sceneStrip = document.getElementById("geo-gallery-scenes");
+  function showGeometryExample(index, mode) {
+    const scene = examples[index];
+    if (!scene) return;
+    document.getElementById("geo-gallery-title").textContent = scene.title;
+    document.getElementById("geo-gallery-count").textContent = (index + 1) + " / " + examples.length;
+    [...sceneStrip.children].forEach((button, i) => button.setAttribute("aria-pressed", i === index));
+    geoViews.forEach(button => {
+      const view = button.dataset.view;
+      const img = button.querySelector("img");
+      img.src = scene[view];
+      img.alt = scene.title + " · " + button.textContent;
+      button.setAttribute("aria-label", "Enlarge " + img.alt);
+      button.classList.toggle("from-showcase", view === mode);
+    });
+  }
+  if (geoGallery && examples.length) {
+    examples.forEach((scene, index) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.title = scene.title;
+      button.setAttribute("aria-label", scene.title);
+      const img = new Image();
+      img.src = scene.rgb;
+      img.alt = "";
+      button.append(img);
+      button.addEventListener("click", () => showGeometryExample(index));
+      sceneStrip.append(button);
+    });
+    geoViews.forEach(button => button.addEventListener("click", () => {
+      const img = button.querySelector("img");
+      const full = document.getElementById("jump-preview-image");
+      full.src = img.src;
+      full.alt = img.alt;
+      document.getElementById("jump-preview-caption").textContent = img.alt;
+      document.getElementById("jump-preview").showModal();
+    }));
+    showGeometryExample(0);
+    geoGallery.hidden = false;
+  }
+
   // ---------- 7. Interactive 3D Geometry Inspection (6 Scenes) ----------
   const GEO_SCENES = [
     {
@@ -2706,17 +2752,12 @@
   }
 
   // Share the same scenes and selection handlers with the detailed experiments.
-  if (window.RobinShowcase) {
+  if (window.RobinShowcase && examples.length) {
     window.RobinShowcase({
-      scenes: GEO_SCENES, feedback: FB_CASES, questions: SR_VIEWS, videos: explorerList,
-      openDemo({ face, index, video, set, mode, leftMode, time }) {
+      examples, feedback: FB_CASES, questions: SR_VIEWS, videos: explorerList,
+      openDemo({ face, index, video, set, mode, time }) {
         if (face === "cam") setFb(index);
-        if (face === "geo") {
-          geoSceneIdx = index;
-          geoLeftMode = leftMode;
-          geoMod = mode;
-          renderGeo(true);
-        }
+        if (face === "geo") showGeometryExample(index, mode);
         if (face === "qa") renderSrChat(set, index);
         if (face === "sim") {
           selectExplorer(video, false);

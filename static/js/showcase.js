@@ -1,7 +1,7 @@
 // The four faces use the same media and case indices as the full experiments below.
-window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo }) {
+window.RobinShowcase = function ({ examples, feedback, questions, videos, openDemo }) {
   const root = document.getElementById("rw-showcase");
-  if (!root || !window.THREE || !window.RobinTetrahedron || !window.ResizeObserver ||
+  if (!root || !examples || !window.THREE || !window.RobinTetrahedron || !window.ResizeObserver ||
       !window.Path2D || !document.getElementById("rw-solid")?.getContext("2d")) return;
   const $ = selector => root.querySelector(selector);
   const content = $(".rw-content");
@@ -30,20 +30,7 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     },
     geo: {
       title: "3D Geometry", section: "#geometry", color: "#16745e", edge: "#23dfb4",
-      items: [
-        [1,"Street signs","normals","rgb"],
-        [4,"Glass office","normals"],
-        [0,"Stone memorial","field","rgb"],
-        [2,"Bedroom","normals"],
-        [5,"Rainy highway","normals"],
-        [3,"Living room","depth","rgb"],
-        [0,"Stone memorial · Reference","normals","ref"],
-        [4,"Glass office · Sensor","depth","ref"],
-        [1,"Street signs · Reference","depth","ref"]
-      ].map(([index,title,mode,preview]) => ({
-        index, title, mode, leftMode:preview==="ref" ? "ref" : "rgb",
-        thumb:preview === "rgb" ? scenes[index].rgb : scenes[index].maps[mode].pred
-      }))
+      items: examples
     },
     qa: {
       title: "Spatial Reasoning", section: "#reasoning", color: "#6546a7", edge: "#bb87ff",
@@ -87,11 +74,11 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     $(".rw-dots").append(dot);
     return dot;
   });
-  function step(delta, changeFace=false, automatic=false) {
+  function step(delta, changeFace=false) {
     const count = changeFace ? order.length : faces[face].items.length;
     const next = ((changeFace ? order.indexOf(face) : tile) + delta + count) % count;
     if (changeFace) choose(order[next],0);
-    else choose(face,next,automatic);
+    else choose(face,next);
   }
   function choose(key,index,automatic=false) {
     model.turn(key,index,automatic);
@@ -117,6 +104,7 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     });
     more.href=current.section;
     more.setAttribute("aria-label","Open the full "+current.title+" demo");
+    status.setAttribute("aria-live",automatic?"off":"polite");
     status.textContent=current.title+" · "+item.title+" · "+(index+1)+" of "+current.items.length;
     if (face==="sim") simulation(item);
     else if (face==="qa") question(item);
@@ -138,6 +126,9 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     const clip = $("video");
     video=clip;
     clip.poster=item.thumb;clip.muted=true;
+    // The tetrahedron owns automatic selection. A clip ending cannot override
+    // a held preview, a manual pause, or the face currently facing the viewer.
+    clip.loop=!manualPlayback;
     clip.setAttribute("aria-label",item.video.title);
     $(".rw-caption strong").textContent=item.title;
     const toggle=$(".rw-toggle"), bar=$(".rw-time");
@@ -164,10 +155,7 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
       bar.setAttribute("aria-valuetext",Math.round(clip.currentTime)+" of "+Math.round(clip.duration)+" seconds");
     };
     clip.onseeked=model.draw;
-    clip.onended=()=>{
-      if (manualPlayback) manuallyPaused=true;
-      if (video===clip && inView && !manuallyPaused) step(1,false,true);
-    };
+    clip.onended=()=>{if(manualPlayback) manuallyPaused=true;};
     clip.onerror=()=>{
       if (video!==clip || !clip.hasAttribute("src")) return;
       $(".rw-caption small").textContent="Video unavailable · Tap play to retry";
@@ -214,45 +202,58 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     }
   }
   function geometry(item) {
-    const i=item.index;
+    // The report has two slightly differently framed inputs. Use separate full
+    // views for those pairs so the divider never implies false registration.
+    const aligned=item.id!=="racer" && item.id!=="dining";
     content.innerHTML=
+      '<div class="rw-map-window">' +
       '<img class="rw-after" draggable="false" alt="">' +
       '<img class="rw-before" draggable="false" alt="">' +
-      '<div class="rw-cut"><span>'+ $icon("m8 8-4 4 4 4m8-8 4 4-4 4")+'</span></div>' +
-      '<div class="rw-caption"><small></small><strong></strong><div class="rw-extra"></div></div>' +
-      '<div class="rw-labels"><span></span><span></span></div>' +
-      '<input class="rw-wipe" type="range" min="0" max="100" value="50" aria-label="Drag to compare images">';
+      (aligned ? '<div class="rw-cut"><span>'+ $icon("m8 8-4 4 4 4m8-8 4 4-4 4")+'</span></div>' +
+        '<input class="rw-wipe" type="range" min="0" max="100" value="38" aria-label="Compare RGB and prediction">' : "") +
+      '</div><div class="rw-map-footer"><strong></strong><div class="rw-extra"></div></div>';
     const before=$(".rw-before"),after=$(".rw-after"),wipe=$(".rw-wipe");
-    const [left,right]=content.querySelectorAll(".rw-labels span");
-    $(".rw-caption small").textContent=faces[face].title;
-    $(".rw-caption strong").textContent=item.title;
-    function slide() {
-      content.style.setProperty("--cut",wipe.value+"%");
-      wipe.setAttribute("aria-valuetext",left.textContent+" "+wipe.value+" percent");
+    const controls=$(".rw-extra");
+    const divider=$(".rw-cut");
+    const labels={rgb:"RGB",depth:"Depth",normals:"Normals"};
+    let prediction=item.mode;
+    before.src=item.rgb;
+    before.alt=item.title+" · Input RGB";
+    $(".rw-map-footer strong").textContent=item.title;
+    function update(position) {
+      mode=position===100 ? "rgb" : prediction;
+      controls.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===mode));
+      after.hidden=position===100;
+      before.hidden=position===0;
+      $(".rw-map-window").style.setProperty("--cut",position+"%");
+      if (!wipe) return;
+      divider.hidden=position===0 || position===100;
+      wipe.value=position;
+      wipe.setAttribute("aria-valuetext",position+"% input, "+(100-position)+"% "+labels[prediction]);
+      wipe.title="Drag to compare "+labels[prediction]+" with the input";
     }
-    const scene=scenes[i];
-    const reference=item.leftMode==="ref";
-    left.textContent=reference?"Reference":"Input";
-    const group=$(".rw-extra");
-    const controls = Object.keys(scene.maps).map(key=>{
+    function show(key,initial=false) {
+      if (key!=="rgb") {
+        prediction=key;
+        after.src=item[key];
+        after.alt=item.title+(key==="depth"?" · Inverse depth":" · Surface normals");
+      }
+      update(key==="rgb" ? 100 : initial && aligned ? 38 : 0);
+    }
+    for (const [key,label] of Object.entries(labels)) {
       const button=document.createElement("button");
       button.type="button";
-      button.textContent={depth:"Depth",normals:"Normals",field:"Field"}[key];
-      button.onclick=()=>setMode(key);
-      group.append(button);
-      return [button,key];
-    });
-    function setMode(key) {
-      mode=key;
-      before.src=reference?scene.maps[key].ref:scene.rgb;
-      before.alt=reference?"Reference "+scene.maps[key].name:scene.label;
-      after.src=scene.maps[key].pred;
-      after.alt=scene.maps[key].name;
-      right.textContent=reference?"Robin-World":after.alt;
-      controls.forEach(([b,t])=>b.setAttribute("aria-pressed",key===t));
+      button.textContent=label;
+      button.dataset.view=key;
+      button.title={rgb:"Input image",depth:"Inverse depth",normals:"Surface normals"}[key];
+      button.onclick=()=>show(key);
+      controls.append(button);
     }
-    setMode(scene.maps[mode] ? mode : "normals");
-    wipe.oninput=slide;slide();
+    if (wipe) {
+      wipe.oninput=()=>update(Number(wipe.value));
+      wipe.ondblclick=()=>update(38);
+    }
+    show(item.mode,true);
   }
   function question(item) {
     content.innerHTML=
