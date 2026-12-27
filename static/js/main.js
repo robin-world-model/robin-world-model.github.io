@@ -2705,6 +2705,28 @@
     window.addEventListener("resize", () => drawTeaserWires(teaserActiveKey));
   }
 
+  // Share the same scenes and selection handlers with the detailed experiments.
+  if (window.RobinShowcase) {
+    window.RobinShowcase({
+      scenes: GEO_SCENES, feedback: FB_CASES, questions: SR_VIEWS, videos: explorerList,
+      openDemo({ face, index, video, set, mode, time }) {
+        if (face === "cam") setFb(index);
+        if (face === "geo") {
+          geoSceneIdx = index;
+          geoLeftMode = "rgb";
+          geoMod = mode;
+          renderGeo(true);
+        }
+        if (face === "qa") renderSrChat(set, index);
+        if (face === "sim") {
+          selectExplorer(video, false);
+          if (time > 0) expVid.currentTime = time;
+        }
+      },
+      showDiagram: setTeaserBranch
+    });
+  }
+
   // ---------- 14. Benchmark Tabs ----------
   const benchTabs = [...document.querySelectorAll("#bench-tabs .chip")];
   const benchPanels = document.querySelectorAll("[data-bench-panel]");
