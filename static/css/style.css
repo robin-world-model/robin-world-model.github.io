@@ -1423,7 +1423,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.8px; }
 .tbl th:first-child, .tbl td:first-child { text-align: left; color: var(--ink); }
 .tbl thead th { font-size: 11.2px; letter-spacing: .5px; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; }
 .tbl tr.ours-row { background: rgba(30, 58, 138, .05); }
-.tbl tr.ours-row td { font-weight: 700; color: var(--ink); }
+.tbl tr.ours-row td:first-child { font-weight: 700; color: var(--ink); }
 .tbl td.best { color: var(--ours); font-weight: 700; font-family: var(--mono); }
 .tbl td.num { font-family: var(--mono); }
 
