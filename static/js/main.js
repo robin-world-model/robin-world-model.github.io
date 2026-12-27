@@ -1062,13 +1062,13 @@
       note: "Dense surface recovery across glass partitions where raw depth sensors fail.",
     },
     {
-      label: "NYUv2 Hallway",
+      label: "Rainy highway",
       rgb: "static/img/dense/dense_gt_4_0.jpg",
       maps: {
         depth:   { pred: "static/img/dense/dense_gt_4_2.jpg", ref: "static/img/dense/dense_gt_4_1.jpg", name: "Inverse Depth ρ" },
         normals: { pred: "static/img/dense/dense_gt_4_4.jpg", ref: "static/img/dense/dense_gt_4_3.jpg", name: "Surface Normals N" },
       },
-      note: "NYUv2 held-out test example.",
+      note: "Compare the road surface, vehicles, and guardrails in the rain.",
     },
   ];
   let geoSceneIdx = 0;
@@ -2709,11 +2709,11 @@
   if (window.RobinShowcase) {
     window.RobinShowcase({
       scenes: GEO_SCENES, feedback: FB_CASES, questions: SR_VIEWS, videos: explorerList,
-      openDemo({ face, index, video, set, mode, time }) {
+      openDemo({ face, index, video, set, mode, leftMode, time }) {
         if (face === "cam") setFb(index);
         if (face === "geo") {
           geoSceneIdx = index;
-          geoLeftMode = "rgb";
+          geoLeftMode = leftMode;
           geoMod = mode;
           renderGeo(true);
         }
@@ -2722,8 +2722,7 @@
           selectExplorer(video, false);
           if (time > 0) expVid.currentTime = time;
         }
-      },
-      showDiagram: setTeaserBranch
+      }
     });
   }
 

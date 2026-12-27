@@ -1,4 +1,4 @@
-// Four regular triangular faces, each with four independently selectable previews.
+// Four regular triangular faces, each with nine independently selectable previews.
 // The face-local basis maps directly to a canvas affine transform under orthographic projection.
 window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   const { Vector3: V, Quaternion: Q, Matrix4 } = window.THREE;
@@ -11,8 +11,18 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
                     new V(Math.sqrt(3)*a, -1/3, a), new V(0, -1/3, -2*a)];
   const side = 900, h = side * Math.sqrt(3) / 2;
   const top = [side/2, 0], left = [0, h], right = [side, h];
-  const l = [side/4, h/2], r = [3*side/4, h/2], b = [side/2, h];
-  const tiles = [[l,r,b], [top,l,r], [l,left,b], [r,b,right]];
+  // Three rows (1 + 3 + 5). Start with the inverted central preview.
+  const tw = side/3, th = h/3;
+  const at = (row,col) => [side/2 + tw*(col-row/2), row*th];
+  const tiles = [];
+  for (let row=0; row<3; row++) {
+    for (let col=0; col<=row; col++) {
+      const t=at(row,col), l=at(row+1,col), r=at(row+1,col+1);
+      tiles.push([t,l,r]);
+      if (col<row) tiles.push([t,at(row,col+1),r]);
+    }
+  }
+  tiles.unshift(...tiles.splice(2,1));
   const light = new V(-0.28, 0.65, 0.71).normalize();
 
   function basis([i,j,k]) {
@@ -35,6 +45,35 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   let focus = "sim", index = 0, hover = null, drag = null, movement = null;
   let width, height, dpr, visible = false, frameId = 0, lastPaint = 0;
 
+  // A slight tilt brings the underside into view during the slow orbit.
+  // Turning the object never changes the demo in the focus panel.
+  const spinAxis = new V(.335,.918,-.215).normalize();
+  const spinStep = new Q();
+  const spinButton = document.getElementById("rw-spin");
+  const orbitMs = 52000;
+  let enabled = !reduce.matches, pointerOver = false, keyFocus = false;
+  let idle = false, lastSpin = 0, wake;
+  function canTurn() {
+    return enabled && visible && !document.hidden && !pointerOver && !keyFocus && !drag && !movement;
+  }
+  function waitForIdle(ms) {
+    clearTimeout(wake);
+    lastSpin = 0;
+    idle = false;
+    if (enabled && visible) wake = setTimeout(()=>{idle=true;queue();},ms);
+  }
+  function setSpin(active) {
+    enabled = active;
+    spinButton.setAttribute("aria-pressed", active);
+    spinButton.title = active ? "Pause automatic rotation" : "Start automatic rotation";
+    waitForIdle(0);
+    queue();
+  }
+  spinButton.onclick = () => setSpin(!enabled);
+  setSpin(enabled);
+  reduce.addEventListener("change", () => setSpin(!reduce.matches));
+  document.addEventListener("visibilitychange",()=>waitForIdle(650));
+
   // Rounded inset paths leave a continuous dark rim between the tiles.
   function triangle(points, inset, corner) {
     const center = [0,1].map(d => points.reduce((sum,p) => sum + p[d]/3, 0));
@@ -47,9 +86,9 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   }
   const shell = triangle([top,left,right],0,8).path;
   const geometry = tiles.map(points => {
-    const {path,center} = triangle(points,0.069,15);
+    const {path,center} = triangle(points,0.068,10);
     const x = Math.min(...points.map(p=>p[0])), y = Math.min(...points.map(p=>p[1]));
-    return {path,center,x,y,rim:triangle(points,0.025,18).path, area:triangle(points,0,0).path};
+    return {path,center,x,y,rim:triangle(points,0.024,12).path, area:triangle(points,0,0).path};
   });
   const metallic = ctx.createLinearGradient(0,0,side*0.65,h);
   ["#acbbcf","#4c5b72","#182136","#495975","#172031"].forEach((c,i)=>metallic.addColorStop(i/4,c));
@@ -57,7 +96,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   sheen.addColorStop(0,"#ffffff40"); sheen.addColorStop(0.45,"#ffffff00"); sheen.addColorStop(1,"#060f231c");
 
   function queue() {
-    if (visible && !frameId) frameId = requestAnimationFrame(paint);
+    if (visible && !document.hidden && !frameId) frameId = requestAnimationFrame(paint);
   }
   for (const face of sides) {
     face.photos = face.items.map((item,slot) => {
@@ -65,13 +104,13 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
       image.decoding = "async";
       // Bound texture size for the small previews, especially on high-DPI phones.
       image.onload = () => {
-        if (image.naturalWidth > 640) {
+        if (image.naturalWidth > 448) {
           const texture = document.createElement("canvas");
-          texture.width = 512; texture.height = 444;
+          texture.width = 384; texture.height = 333;
           const pen = texture.getContext("2d");
-          const scale = Math.max(512/image.naturalWidth,444/image.naturalHeight);
+          const scale = Math.max(texture.width/image.naturalWidth,texture.height/image.naturalHeight);
           const w = scale * image.naturalWidth, h = scale * image.naturalHeight;
-          pen.drawImage(image,(512-w)/2,(444-h)/2,w,h);
+          pen.drawImage(image,(texture.width-w)/2,(texture.height-h)/2,w,h);
           face.photos[slot] = texture;
         }
         queue();
@@ -83,8 +122,8 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   function drawPhoto(media,x,y) {
     const w = media.videoWidth || media.naturalWidth || media.width, v = media.videoHeight || media.naturalHeight || media.height;
     if (!w || !v) return;
-    const scale = Math.max(side/2/w, h/2/v);
-    ctx.drawImage(media, x + (side/2-w*scale)/2, y + (h/2-v*scale)/2, w*scale, v*scale);
+    const scale = Math.max(tw/w, th/v);
+    ctx.drawImage(media, x + (tw-w*scale)/2, y + (th-v*scale)/2, w*scale, v*scale);
   }
   function drawFace(face, points, normal) {
     const [t,u,v] = face.ids.map(i=>points[i]);
@@ -104,7 +143,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
       ctx.fillStyle=metallic; ctx.fill(g.rim);
       ctx.save();
       ctx.clip(g.path);
-      ctx.fillStyle=faces[face.key].color; ctx.fillRect(g.x,g.y,side/2,h/2);
+      ctx.fillStyle=faces[face.key].color; ctx.fillRect(g.x,g.y,tw,th);
       drawPhoto(video && video.readyState>=2 ? video : face.photos[i],g.x,g.y);
       ctx.fillStyle="rgba(8,16,38," + (over || selected ? 0 : 0.27*(1-lighting)) + ")";
       ctx.fill(g.path);
@@ -113,7 +152,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
       ctx.lineWidth=3; ctx.strokeStyle="rgba(238,245,255,0.65)"; ctx.stroke(g.path);
       if (selected || over) {
         ctx.strokeStyle=selected ? faces[face.key].edge : "#fff";
-        ctx.lineWidth=selected ? 14 : 8; ctx.stroke(g.path);
+        ctx.lineWidth=selected ? 12 : 7; ctx.stroke(g.path);
         ctx.strokeStyle="#fff"; ctx.lineWidth=4; ctx.stroke(g.path);
       }
       const [cx,cy]=g.center;
@@ -124,7 +163,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
     ctx.restore();
   }
   function marker(p, now) {
-    const size = Math.max(10,Math.min(width,height)*0.038)*Math.min(1,p.facing*2.2);
+    const size = Math.max(9,Math.min(width,height)*0.031)*Math.min(1,p.facing*2.2);
     ctx.save();ctx.translate(p.x,p.y);ctx.scale(size/15,size/15);
     ctx.fillStyle=faces[p.key].color;
     ctx.beginPath();ctx.arc(0,0,15,0,Math.PI*2);ctx.fill();
@@ -142,8 +181,15 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
     if(!visible || !width || !height) return;
     const video=getVideo();
     const animateVideo=video && !video.paused && !video.ended;
-    if (!movement && animateVideo && !drag && now-lastPaint<32) {queue();return;}
+    const spinning=idle && canTurn();
+    if (!movement && (spinning || animateVideo) && !drag && now-lastPaint<31) {queue();return;}
     lastPaint=now;
+    if (spinning) {
+      // Integrate visible time only. No jump on hover exit or after a background tab.
+      const elapsed=lastSpin ? Math.min(64,now-lastSpin) : 0;
+      pose.premultiply(spinStep.setFromAxisAngle(spinAxis,elapsed*Math.PI*2/orbitMs)).normalize();
+      lastSpin=now;
+    } else lastSpin=0;
     if(movement) {
       const p=Math.min(1,(now-movement.start)/movement.ms);
       pose.slerpQuaternions(movement.from,movement.to,p*p*(3-2*p));
@@ -153,8 +199,8 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
     const pts=vertices.map(v=>v.clone().applyQuaternion(pose));
     const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
     const x0=(Math.min(...xs)+Math.max(...xs))/2, y0=(Math.min(...ys)+Math.max(...ys))/2;
-    const scale=Math.min(width*.55,height*.544);
-    pts.forEach(p=>{p.x=width/2+(p.x-x0)*scale;p.y=height*.465-(p.y-y0)*scale;});
+    const scale=Math.min(width*.594, height*.588, height*.918/(Math.max(...ys)-Math.min(...ys)));
+    pts.forEach(p=>{p.x=width/2+(p.x-x0)*scale;p.y=height*.476-(p.y-y0)*scale;});
     // Fill bevel seams where adjacent faces meet, including edge-on views.
     ctx.lineWidth = Math.max(2,scale * .013);
     ctx.lineJoin="round";ctx.lineCap="round";ctx.strokeStyle=ctx.fillStyle="#192437";
@@ -169,7 +215,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
       .forEach(f=>drawFace(f.face,pts,f.normal));
     const active=regions.find(p=>p.selected);
     if(active && active.facing>0.08)marker(active,now);
-    if(movement || animateVideo)queue();
+    if(movement || spinning || (animateVideo && active))queue();
   }
   function hit(e) {
     const rect=canvas.getBoundingClientRect(), x=(e.clientX-rect.left)*dpr, y=(e.clientY-rect.top)*dpr;
@@ -180,9 +226,14 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   function clearTip() {
     hover=null;tip.hidden=true;canvas.style.cursor="";queue();
   }
+  canvas.addEventListener("pointerenter",e=>{
+    if (e.pointerType!=="touch") {pointerOver=true;lastSpin=0;}
+  });
+  canvas.addEventListener("focus",()=>{keyFocus=canvas.matches(":focus-visible");});
+  canvas.addEventListener("blur",()=>{keyFocus=false;waitForIdle(900);});
   canvas.addEventListener("pointerdown", e=>{
     if(drag || e.button!==0) return;
-    clearTip(); movement=null;
+    clearTip(); movement=null; keyFocus=false;
     drag={id:e.pointerId,x:e.clientX,y:e.clientY,pose:pose.clone(),moved:false};
     canvas.setPointerCapture(e.pointerId);canvas.style.cursor="grabbing";
   });
@@ -209,7 +260,10 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
     tip.style.top=Math.max(38,e.clientY-rect.top)+"px";
     queue();
   });
-  canvas.addEventListener("pointerleave",()=>{if(!drag)clearTip();});
+  canvas.addEventListener("pointerleave",e=>{
+    if(e.pointerType!=="touch") {pointerOver=false;waitForIdle(800);}
+    if(!drag)clearTip();
+  });
   function release(e) {
     if(!drag || drag.id!==e.pointerId)return;
     const moved=drag.moved;
@@ -224,27 +278,24 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   for(const event of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(event,release);
   canvas.addEventListener("keydown",e=>{
     const actions={ArrowLeft:()=>step(-1,true),ArrowRight:()=>step(1,true),ArrowUp:()=>step(-1),ArrowDown:()=>step(1)};
-    if(actions[e.key]){e.preventDefault();actions[e.key]();}
+    if(actions[e.key]){keyFocus=true;e.preventDefault();actions[e.key]();}
   });
   new ResizeObserver(()=>{
     width=canvas.clientWidth;height=canvas.clientHeight;dpr=Math.min(2.5,window.devicePixelRatio||1);
     canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);queue();
   }).observe(canvas);
-  let arrived = false;
   new IntersectionObserver(([entry])=>{
     visible=entry.isIntersecting;
-    if (visible && !arrived && !reduce.matches && !movement && !drag) {
-      const to=pose.clone();
-      const from=axis(1,0,0,-0.2).multiply(axis(0,1,0,-0.56)).multiply(to);
-      movement={from,to,start:performance.now(),ms:1100};
-    }
-    if(visible)arrived=true;
+    waitForIdle(1000);
     queue();
   }).observe(canvas);
   return {
     draw:queue,
-    turn(key,i) {
-      focus=key;index=i;clearTip();
+    turn(key,i,automatic=false) {
+      focus=key;index=i;
+      if(automatic) {queue();return;}
+      clearTip();
+      waitForIdle(2600);
       const to=sides.find(f=>f.key===key).pose;
       const angle=pose.angleTo(to);
       if(reduce.matches || angle<0.005) {pose.copy(to);movement=null;}

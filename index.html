@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="static/css/style.css?v=report-26">
-<link rel="stylesheet" href="static/css/showcase.css?v=tetra-1">
+<link rel="stylesheet" href="static/css/showcase.css?v=tetra-2">
 </head>
 <body>
 
@@ -18,6 +18,7 @@
 <nav class="topnav" id="topnav">
   <a class="brand" href="#top"><img src="static/img/logo.png" alt="Robin-World"><span>Robin-World</span></a>
   <div class="links">
+    <a href="#showcase">Demos</a>
     <a href="#overview">Overview</a>
     <a href="#architecture">Architecture</a>
     <a href="#training">Training</a>
@@ -60,7 +61,7 @@
       <a class="btn" href="https://huggingface.co/Richard-ZZZZZ/Robin-World" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Weights
       </a>
-      <a class="btn" href="#overview">
+      <a class="btn" href="#showcase">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="6 4 20 12 6 20 6 4"/></svg>Interactive Explorer
       </a>
       <a class="btn" href="#architecture">
@@ -71,24 +72,17 @@
       </a>
     </div>
   </div>
-  <a class="scrollcue" href="#overview"><span></span>Explore four spatial pillars</a>
+  <a class="scrollcue" href="#showcase"><span></span>Explore four spatial pillars</a>
 </header>
 
-<!-- ============ overview ============ -->
-<section class="block" id="overview">
+<!-- ============ interactive demos ============ -->
+<section class="block" id="showcase" hidden>
   <div class="wrap">
     <header class="section-heading">
-      <div class="eyebrow">One model · Four capabilities</div>
-      <div class="rw-heading">
-        <h2 class="title">What can Robin-World do?</h2>
-        <button type="button" id="rw-diagram" aria-expanded="false" aria-controls="teaser-explorer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="9" width="6" height="6" rx="1.2"/><rect x="16" y="3" width="6" height="6" rx="1.2"/><rect x="16" y="15" width="6" height="6" rx="1.2"/><path d="M8 12h4V6h4m-4 6v6h4"/></svg>
-          <span>Model diagram</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-      </div>
+      <div class="eyebrow">Interactive demos</div>
+      <h2 class="title">What can Robin-World do?</h2>
     </header>
-    <div id="rw-showcase" data-active="sim" hidden>
+    <div id="rw-showcase" data-active="sim">
       <div class="rw-faces" role="group" aria-label="Select a capability">
         <button type="button" data-face="cam" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Camera Perception</button>
         <button type="button" data-face="geo" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>3D Geometry</button>
@@ -104,6 +98,9 @@
           <div class="rw-hint">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8C1 9 1 15 11 15.5M8 12l3.5 3.5L8 19M14 15.4C24 14 25 6 12 6H7m3-3L7 6l3 3"/></svg>
             Drag to rotate <span>·</span> Select a tile
+            <button type="button" id="rw-spin" aria-pressed="true" aria-label="Automatic rotation" aria-controls="rw-solid">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/><path d="M8 5v14l11-7z"/></svg>
+            </button>
           </div>
         </div>
         <div class="rw-view" id="rw-focus" role="group" aria-label="Selected demo">
@@ -125,7 +122,19 @@
         </div>
       </div>
     </div>
-    <div class="teaser-exp card" id="teaser-explorer">
+  </div>
+</section>
+
+<!-- ============ overview ============ -->
+<section class="block" id="overview">
+  <div class="wrap">
+    <header class="section-heading">
+      <div class="eyebrow">One Model · Four Capabilities · First Unified H3 Model</div>
+      <h2 class="title">Shared geometry connects understanding and simulation</h2>
+      <p class="lead">The first unified generation-and-understanding spatial foundation model built on 33B H3. Select a capability to see its inputs and demo.</p>
+    </header>
+
+    <div class="teaser-exp card reveal" id="teaser-explorer">
       <div class="teaser-split">
         <div class="teaser-flow-wrap" id="teaser-flow-wrap">
           <svg class="teaser-wires-svg" id="teaser-wires-svg" aria-hidden="true"></svg>
@@ -1001,8 +1010,8 @@
 <script src="static/js/vendor/three.min.js"></script>
 <script src="static/js/vendor/OrbitControls.js"></script>
 <script src="static/js/demo_data.js?v=4"></script>
-<script src="static/js/tetrahedron.js?v=tetra-1"></script>
-<script src="static/js/showcase.js?v=tetra-1"></script>
-<script src="static/js/main.js?v=tetra-1"></script>
+<script src="static/js/tetrahedron.js?v=tetra-2"></script>
+<script src="static/js/showcase.js?v=tetra-2"></script>
+<script src="static/js/main.js?v=tetra-2"></script>
 </body>
 </html>

@@ -1,8 +1,6 @@
 // The four faces use the same media and case indices as the full experiments below.
-window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo, showDiagram }) {
+window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo }) {
   const root = document.getElementById("rw-showcase");
-  const diagram = document.getElementById("teaser-explorer");
-  const diagramButton = document.getElementById("rw-diagram");
   if (!root || !window.THREE || !window.RobinTetrahedron || !window.ResizeObserver ||
       !window.Path2D || !document.getElementById("rw-solid")?.getContext("2d")) return;
   const $ = selector => root.querySelector(selector);
@@ -19,15 +17,32 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
   const faces = {
     cam: {
       title: "Camera Perception", section: "#pose-feedback", color: "#9f3e52", edge: "#fb6089",
-      items: [4,1,2,3].map(index => ({
-        index, title:feedback[index].title, thumb:camAsset(index,"iter2")
-      }))
+      // Five feedback comparisons, then four distinct input viewpoints.
+      items: [
+        ...[4,1,2,3,0].map(index => ({
+          index, title:feedback[index].title, thumb:camAsset(index,"iter2"), before:"iter1"
+        })),
+        ...[3,4,0,2].map(index => ({
+          index, title:feedback[index].title.split(" · ")[0]+" · View change",
+          thumb:camAsset(index,"input"), before:"input"
+        }))
+      ]
     },
     geo: {
       title: "3D Geometry", section: "#geometry", color: "#16745e", edge: "#23dfb4",
-      items: [1,4,0,2].map((index,i) => ({
-        index, title:["Street signs","Glass office","Stone memorial","Bedroom"][i],
-        thumb:i === 0 || i === 2 ? scenes[index].rgb : scenes[index].maps.normals.pred
+      items: [
+        [1,"Street signs","normals","rgb"],
+        [4,"Glass office","normals"],
+        [0,"Stone memorial","field","rgb"],
+        [2,"Bedroom","normals"],
+        [5,"Rainy highway","normals"],
+        [3,"Living room","depth","rgb"],
+        [0,"Stone memorial · Reference","normals","ref"],
+        [4,"Glass office · Sensor","depth","ref"],
+        [1,"Street signs · Reference","depth","ref"]
+      ].map(([index,title,mode,preview]) => ({
+        index, title, mode, leftMode:preview==="ref" ? "ref" : "rgb",
+        thumb:preview === "rgb" ? scenes[index].rgb : scenes[index].maps[mode].pred
       }))
     },
     qa: {
@@ -36,7 +51,12 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
         ["cvbench",2,"Which is closer to the camera?",["Keyboard","Chair"],0],
         ["blink",3,"Is the cat on the chair?",["Yes","No"],1],
         ["cvbench",3,"Which is closer to the lamp?",["Nightstand","Chair"],0],
-        ["blink",1,"Which box fits the cow better?",["A · Green","B · Red"],0]
+        ["blink",1,"Which box fits the cow better?",["A · Green","B · Red"],0],
+        ["mmsi",0,"In view 2, where is the bed?",["Left","Behind","Right"],0],
+        ["blink",0,"Which point is closer to the camera?",["A","B"],0],
+        ["cvbench",0,"Where is the plant relative to the TV?",["Above","Below"],0],
+        ["mmsi",3,"Which way does the camera turn?",["Right","Down","Left","Up"],0],
+        ["blink",2,"Ignoring shadows, which point is darker?",["A","B","Same"],1]
       ].map(([set,index,title,choices,correct]) => {
         const item = questions[set].items[index];
         return {set,index,title,choices,correct,thumb:item.rgb,bench:questions[set].bench};
@@ -46,7 +66,10 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
       title: "World Simulation", section: "#world", color: "#2055b1", edge: "#4da4ff",
       items: [
         ["111","Through the neon streets"],["112_memory","A snowy village loop"],
-        ["15","Across the dunes"],["50","A walk through the garden"]
+        ["15","Across the dunes"],["50","A walk through the garden"],
+        ["2","Exploring Mars by rover"],["38","Looking up in the library"],
+        ["5_memory","Returning to the gallery"],["29","Orbiting the temple plaza"],
+        ["80","Aboard the spaceship"]
       ].map(([id,title])=>{
         const video=videos.find(v=>v.key===id);
         return {title,video,thumb:video.poster};
@@ -64,13 +87,14 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     $(".rw-dots").append(dot);
     return dot;
   });
-  function step(delta, changeFace=false) {
-    const move = (changeFace ? order.indexOf(face) : tile) + delta;
-    if (changeFace) choose(order[(move+4)%4],0);
-    else choose(face,(move+4)%4);
+  function step(delta, changeFace=false, automatic=false) {
+    const count = changeFace ? order.length : faces[face].items.length;
+    const next = ((changeFace ? order.indexOf(face) : tile) + delta + count) % count;
+    if (changeFace) choose(order[next],0);
+    else choose(face,next,automatic);
   }
-  function choose(key,index) {
-    model.turn(key,index);
+  function choose(key,index,automatic=false) {
+    model.turn(key,index,automatic);
     if (face===key && tile===index && content.childElementCount) return;
     if (video) {
       video.onplay=video.onpause=video.ontimeupdate=video.onended=video.onseeked=video.onerror=video.onloadedmetadata=null;
@@ -82,7 +106,7 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     if (manualPlayback) manuallyPaused=true;
     face=key;tile=index;
     const current=faces[face], item=current.items[index];
-    if (face==="geo" && !scenes[item.index].maps[mode]) mode="normals";
+    if (face==="geo") mode=item.mode;
     root.dataset.active=face;
     root.style.setProperty("--rw-color",current.color);
     tabs.forEach(b=>b.setAttribute("aria-pressed",b.dataset.face===face));
@@ -93,11 +117,11 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     });
     more.href=current.section;
     more.setAttribute("aria-label","Open the full "+current.title+" demo");
-    status.textContent=current.title+" · "+item.title+" · "+(index+1)+" of 4";
+    status.textContent=current.title+" · "+item.title+" · "+(index+1)+" of "+current.items.length;
     if (face==="sim") simulation(item);
     else if (face==="qa") question(item);
-    else comparison(item);
-    if (!diagram.hidden) showDiagram(face);
+    else if (face==="cam") cameraViews(item);
+    else geometry(item);
   }
   function syncPlayback() {
     if (!video) return;
@@ -142,7 +166,7 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     clip.onseeked=model.draw;
     clip.onended=()=>{
       if (manualPlayback) manuallyPaused=true;
-      if (video===clip && inView && !manuallyPaused) step(1);
+      if (video===clip && inView && !manuallyPaused) step(1,false,true);
     };
     clip.onerror=()=>{
       if (video!==clip || !clip.hasAttribute("src")) return;
@@ -161,8 +185,36 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     };
     label();syncPlayback();
   }
-  function comparison(item) {
-    const camera=face==="cam", i=item.index;
+  // Camera views are not pixel-aligned. Keep both complete frames visible.
+  function cameraViews(item) {
+    const i = item.index, input = item.before==="input";
+    content.innerHTML =
+      '<div class="rw-camera"><header><strong></strong><p></p></header></div>';
+    const panel=$(".rw-camera");
+    panel.querySelector("strong").textContent=feedback[i].title;
+    panel.querySelector("p").textContent=input ? "Input view and camera-controlled generation" : feedback[i].detail;
+    const views=[[item.before, input ? "Input view" : "Open loop"],["iter2","After feedback"]];
+    for (const [pass,label] of views) {
+      const button=document.createElement("button");
+      button.type="button";
+      button.className="rw-camera-view";
+      button.setAttribute("aria-pressed","false");
+      button.innerHTML='<img draggable="false" alt=""><span></span>';
+      button.querySelector("img").src=camAsset(i,pass);
+      button.querySelector("span").textContent=label;
+      button.querySelector("span").insertAdjacentHTML("beforeend",$icon("M5 12h14M12 5v14"));
+      button.title="Enlarge "+label;
+      button.onclick=()=>{
+        const enlarged=panel.classList.toggle("single");
+        button.setAttribute("aria-pressed",enlarged);
+        button.title=enlarged?"Show both views":"Enlarge "+label;
+        button.querySelector("path").setAttribute("d",enlarged?"M5 12h14":"M5 12h14M12 5v14");
+      };
+      panel.append(button);
+    }
+  }
+  function geometry(item) {
+    const i=item.index;
     content.innerHTML=
       '<img class="rw-after" draggable="false" alt="">' +
       '<img class="rw-before" draggable="false" alt="">' +
@@ -178,32 +230,28 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
       content.style.setProperty("--cut",wipe.value+"%");
       wipe.setAttribute("aria-valuetext",left.textContent+" "+wipe.value+" percent");
     }
-    if (camera) {
-      before.src=camAsset(i,"iter1");after.src=camAsset(i,"iter2");
-      before.alt=left.textContent="Open loop";
-      after.alt=right.textContent="After feedback";
-      $(".rw-extra").textContent=feedback[i].detail;
-    } else {
-      const scene=scenes[i];
-      before.src=scene.rgb;before.alt=item.title;
-      left.textContent="Input";
-      const group=$(".rw-extra");
-      const controls = Object.keys(scene.maps).map(key=>{
-        const button=document.createElement("button");
-        button.type="button";
-        button.textContent={depth:"Depth",normals:"Normals",field:"Field"}[key];
-        button.onclick=()=>setMode(key);
-        group.append(button);
-        return [button,key];
-      });
-      function setMode(key) {
-        mode=key;
-        after.src=scene.maps[key].pred;
-        after.alt=right.textContent=scene.maps[key].name;
-        controls.forEach(([b,t])=>b.setAttribute("aria-pressed",key===t));
-      }
-      setMode(scene.maps[mode] ? mode : "normals");
+    const scene=scenes[i];
+    const reference=item.leftMode==="ref";
+    left.textContent=reference?"Reference":"Input";
+    const group=$(".rw-extra");
+    const controls = Object.keys(scene.maps).map(key=>{
+      const button=document.createElement("button");
+      button.type="button";
+      button.textContent={depth:"Depth",normals:"Normals",field:"Field"}[key];
+      button.onclick=()=>setMode(key);
+      group.append(button);
+      return [button,key];
+    });
+    function setMode(key) {
+      mode=key;
+      before.src=reference?scene.maps[key].ref:scene.rgb;
+      before.alt=reference?"Reference "+scene.maps[key].name:scene.label;
+      after.src=scene.maps[key].pred;
+      after.alt=scene.maps[key].name;
+      right.textContent=reference?"Robin-World":after.alt;
+      controls.forEach(([b,t])=>b.setAttribute("aria-pressed",key===t));
     }
+    setMode(scene.maps[mode] ? mode : "normals");
     wipe.oninput=slide;slide();
   }
   function question(item) {
@@ -263,22 +311,11 @@ window.RobinShowcase = function ({ scenes, feedback, questions, videos, openDemo
     video?.pause();
     openDemo({...faces[face].items[tile],face,mode,time:video?.currentTime || 0});
   };
-  diagramButton.onclick=()=>{
-    diagram.hidden=!diagram.hidden;
-    diagramButton.setAttribute("aria-expanded",!diagram.hidden);
-    diagramButton.querySelector("span").textContent=diagram.hidden?"Model diagram":"Hide diagram";
-    if (!diagram.hidden) {
-      showDiagram(face);
-      diagram.scrollIntoView({block:"nearest",behavior:reduced.matches?"instant":"smooth"});
-    }
-  };
   document.addEventListener("visibilitychange",syncPlayback);
   new IntersectionObserver(([e])=>{
     inView=e.isIntersecting && e.intersectionRatio>0.1;
     syncPlayback();
   },{threshold:[0,0.1,0.25]}).observe(frame);
-  root.hidden=false;
-  diagram.hidden=true;
-  diagramButton.style.display="inline-flex";
+  document.getElementById("showcase").hidden=false;
   choose("sim",0);
 };
