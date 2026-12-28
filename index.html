@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=geo-4">
+<link rel="stylesheet" href="static/css/style.css?v=geo-5">
 <link rel="stylesheet" href="static/css/showcase.css?v=geo-4">
 </head>
 <body>
@@ -612,7 +612,7 @@
 
     <div class="grid2 geo-split reveal">
       <div class="card pad" id="geo-card">
-        <h3 style="margin:0">Reference Comparisons</h3>
+        <h3 style="margin:0">Geometry Comparisons</h3>
         <div class="chiprow" style="margin-top:8px">
           <span class="lbl">Scene</span>
           <div class="chips" id="geo-scene-chips"></div>
@@ -630,8 +630,8 @@
           </div>
         </div>
         <div class="cmp" id="geo-cmp">
-          <img id="geo-left-img" src="static/img/dense/dense_0_0.jpg" alt="Input or reference" draggable="false">
-          <div class="top"><img id="geo-right-img" src="static/img/dense/dense_0_4.jpg" alt="Robin-World prediction" draggable="false"></div>
+          <img id="geo-left-img" src="static/img/geometry/library-rgb.jpg" alt="Input or reference" draggable="false">
+          <div class="top"><img id="geo-right-img" src="static/img/geometry/library-depth.jpg" alt="Robin-World prediction" draggable="false"></div>
           <div class="bar"></div>
           <div class="knob" role="slider" tabindex="0" aria-label="Compare geometry input and prediction" aria-valuemin="2" aria-valuemax="98" aria-valuenow="52">↔</div>
           <span class="lab l" id="geo-left-lab">Input RGB</span>
@@ -649,9 +649,9 @@
         <div class="chiprow" style="margin-top:8px">
           <span class="lbl">Color</span>
           <div class="chips" id="pc3d-color-chips">
-            <button class="chip on" data-pc-color="rgb">RGB</button>
+            <button class="chip" data-pc-color="rgb">RGB</button>
             <button class="chip" data-pc-color="normals">Normals <i>N</i></button>
-            <button class="chip" data-pc-color="depth">Depth <i>&rho;</i></button>
+            <button class="chip on" data-pc-color="depth">Depth <i>&rho;</i></button>
           </div>
           <div class="chips" style="margin-left:auto">
             <button class="chip on" id="pc3d-frustum-btn">Frustum</button>
@@ -666,9 +666,9 @@
             <span>Pts</span>
             <input id="pc3d-size" type="range" min="22" max="76" value="44" aria-label="Point size">
           </div>
-          <span class="pc3d-badge br">Three.js · Uncalibrated 3D Lift</span>
+          <span class="pc3d-badge br">Uncalibrated 3D lift</span>
         </div>
-        <p class="small muted" style="margin:10px 0 0">Select a scene in Reference Comparisons to update the point cloud.</p>
+        <p class="small muted" style="margin:10px 0 0">Depth colors run from blue (far) to cream (near), with texture from the input image.</p>
       </div>
     </div>
   </div>
@@ -1031,10 +1031,12 @@
 <script src="static/js/vendor/three.min.js"></script>
 <script src="static/js/vendor/OrbitControls.js"></script>
 <script src="static/js/demo_data.js?v=4"></script>
-<script src="static/js/tetrahedron.js?v=tetra-3"></script>
+<script src="static/js/robin-emblem.js?v=orbit-2"></script>
+<script src="static/js/robin-orbit.js?v=orbit-3"></script>
+<script src="static/js/tetrahedron.js?v=orbit-2"></script>
 <script src="static/js/geometry-examples.js?v=tetra-3"></script>
-<script src="static/js/geometry-renderer.js?v=geo-4"></script>
-<script src="static/js/showcase.js?v=geo-4"></script>
-<script src="static/js/main.js?v=geo-4"></script>
+<script src="static/js/geometry-renderer.js?v=geo-5"></script>
+<script src="static/js/showcase.js?v=geo-5"></script>
+<script src="static/js/main.js?v=geo-5"></script>
 </body>
 </html>

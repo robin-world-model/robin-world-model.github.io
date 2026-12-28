@@ -8,7 +8,7 @@ window.RobinGeometryRenderer = (() => {
     // Samples along the color key of the archived inverse-depth figures.
     source: "30123b 382768 4146ab 4667dd 4387fc 36a8f9 23c4e3 18dcc4 2af19b 5afc6f 90fe48 bcf432 dddf37 f4c63a fda631 fc7e21 ed580e d93706 bd2102 9d0e01 7a0403",
     // An ordered lightness ramp for easier visual comparison of near and far.
-    display: "111433 282267 3841a1 266bb8 078fc2 10b6bd 5adac1 b2efc4 f9f5c0 fffbed"
+    display: "191742 302979 364bb9 1978d2 08a2d9 0dc5cc 67e0c5 bceec1 ffeec1 fffbea"
   };
   function ramp(key) {
     const stops=ramps[key].split(" ").map(c=>c.match(/../g).map(s=>parseInt(s,16)));
@@ -47,55 +47,89 @@ window.RobinGeometryRenderer = (() => {
     return ctx.getImageData(0,0,c.width,c.height);
   }
 
+  // Smooth the display buffers along surfaces, never across a large change
+  // in depth or normal. The fourth channel is inverse-depth palette position.
+  function filter(src,dst,w,h,step,vertical){
+    const stride=step*(vertical?w:1)*4, limit=(vertical?h:w)-step;
+    for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i+=4){
+      const a=vertical?y:x;
+      const nx=src[i],ny=src[i+1],nz=src[i+2],rho=src[i+3];
+      const valid=nx!==0||ny!==0||nz!==0;
+      let r=nx*2,g=ny*2,b=nz*2,d=rho*2,count=2;
+      for(let dir=-1;dir<=1;dir+=2){
+        if(dir<0?a<step:a>=limit)continue;
+        const k=i+dir*stride, delta=src[k+3]-rho;
+        const wt=Math.max(0,1-420*delta*delta);
+        d+=wt*src[k+3];count+=wt;
+        if(!valid || !wt)continue;
+        const dot=nx*src[k]+ny*src[k+1]+nz*src[k+2];
+        const wn=wt*Math.max(0,1-(1-dot)*(step===1?1.7:5));
+        r+=wn*src[k];g+=wn*src[k+1];b+=wn*src[k+2];
+      }
+      const inv=valid?1/Math.sqrt(r*r+g*g+b*b):0;
+      dst[i]=r*inv;dst[i+1]=g*inv;dst[i+2]=b*inv;dst[i+3]=d/count;
+    }
+  }
+
+  // Only aligned inputs without annotations can contribute texture to relighting.
+  const textured=new Set(["library","terrace","camcorder","courtyard","cats"]);
   async function prepare(item) {
-    const [depth, normal]=await Promise.all([read(item.depth),read(item.normals)]);
+    const [depth, normal, input]=await Promise.all([read(item.depth),read(item.normals),
+      textured.has(item.id)?read(item.rgb).catch(()=>null):null]);
     const {width:w,height:h}=depth;
     if(normal.width!==w || normal.height!==h) throw new Error("Map dimensions differ");
-    const n=w*h, raw=new Float32Array(n), vectors=new Float32Array(n*4);
-    const rgb=depth.data, map=normal.data;
-    const grey=item.id==="cats";
-    const distances=[3,10,27];
-    for(let i=0;i<n;i++){
-      const j=i*4;
-      raw[i]=grey?rgb[j]/255:position(rgb[j],rgb[j+1],rgb[j+2])/255;
+    const n=w*h, vectors=new Float32Array(n*4), temp=new Float32Array(n*4);
+    const rgb=depth.data,map=normal.data,grey=item.id==="cats";
+    const albedo=input?.width===w && input.height===h?input.data:null;
+    for(let j=0;j<n*4;j+=4){
+      const r=map[j]-127.5,g=map[j+1]-127.5,b=map[j+2]-127.5;
+      const len=r*r+g*g+b*b, inv=len>900?1/Math.sqrt(len):0;
+      vectors[j]=r*inv;vectors[j+1]=g*inv;vectors[j+2]=b*inv;
+      vectors[j+3]=grey?rgb[j]/255:position(rgb[j],rgb[j+1],rgb[j+2])/255;
     }
-    const key=new ImageData(w,h);
-    // Reduce JPEG banding in the display only. Average neighboring samples
-    // of similar depth, also checking orientation before combining normals.
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      const i=y*w+x,j=4*i, d=raw[i];
-      const r=map[j]-127.5, g=map[j+1]-127.5, b=map[j+2]-127.5;
-      let t=d, count=1, nx=r, ny=g, nz=b;
-      if(x>0&&y>0&&x<w-1&&y<h-1){
-        for(let k=-w;k<=w;k+=w)for(let u=-1;u<=1;u++){
-          const neighbor=i+k+u;
-          if(Math.abs(raw[neighbor]-d)>.04)continue;
-          t+=raw[neighbor];count++;
-          const m=4*neighbor;
-          const ax=map[m]-127.5, ay=map[m+1]-127.5, az=map[m+2]-127.5;
-          const weight=1-((r-ax)**2+(g-ay)**2+(b-az)**2)/900;
-          if(weight<=0)continue;
-          nx+=weight*ax;ny+=weight*ay;nz+=weight*az;
+    for(const step of [1,2,4]){
+      filter(vectors,temp,w,h,step,false);
+      filter(temp,vectors,w,h,step,true);
+    }
+    const key=new ImageData(w,h),orientation=new ImageData(w,h);
+    const colors=orientation.data, radii=[2,7,20], offsets=new Int32Array(4);
+    // Keep normal directions separate from texture. Use neighboring depths
+    // to approximate soft contact shadows only for the relit illustration.
+    for(let y=0,j=0;y<h;y++) for(let x=0;x<w;x++,j+=4){
+      const rho=vectors[j+3],nx=vectors[j],ny=vectors[j+1],nz=vectors[j+2];
+      const color=display[Math.round(clamp(rho)*255)];
+      key.data[j]=color[0];key.data[j+1]=color[1];key.data[j+2]=color[2];key.data[j+3]=255;
+      colors[j+3]=255;
+      const lightness=albedo?(.22*albedo[j]+.7*albedo[j+1]+.08*albedo[j+2])/255:.55;
+      if(!nx&&!ny&&!nz){
+        colors[j]=colors[j+1]=colors[j+2]=128;
+        // Do not invent a surface where the figure has no normal.
+        temp[j+3]=-1-lightness;continue;
+      }
+      // A less saturated orientation view; invalid pixels stay neutral gray.
+      colors[j]=135+110*nx+10*ny;
+      colors[j+1]=140+105*ny-14*nx;
+      colors[j+2]=154+95*nz+12*ny-15*nx;
+      let occlusion=0, corners=0, variation=0;
+      for(const radius of radii){
+        offsets[0]=-4*Math.min(x,radius);
+        offsets[1]=4*Math.min(w-1-x,radius);
+        offsets[2]=-4*w*Math.min(y,radius);
+        offsets[3]=4*w*Math.min(h-1-y,radius);
+        for(let i=0;i<4;i++){
+          const neighbor=j+offsets[i], delta=vectors[neighbor+3]-rho;
+          const dot=nx*vectors[neighbor]+ny*vectors[neighbor+1]+nz*vectors[neighbor+2];
+          corners+=clamp(.84-dot)*clamp(1-10*Math.abs(delta));
+          occlusion+=clamp(delta*8);
+          if(radius===2) variation+=clamp(1-dot);
         }
       }
-      const tone=display[Math.round(t/count*255)];
-      key.data[j]=tone[0];key.data[j+1]=tone[1];key.data[j+2]=tone[2];key.data[j+3]=255;
-
-      // Gray or unassigned regions stay unlit.
-      if(r*r+g*g+b*b<900)continue;
-      const length=Math.sqrt(nx*nx+ny*ny+nz*nz);
-      vectors[j]=nx/length;vectors[j+1]=ny/length;vectors[j+2]=nz/length;
-      // Approximate local contact shading using nearer neighbors in the depth map.
-      let contact=0;
-      for(const offset of distances){
-        const left=i-Math.min(x,offset), right=i+Math.min(w-1-x,offset);
-        const up=i-w*Math.min(y,offset),down=i+w*Math.min(h-1-y,offset);
-        contact+=clamp((raw[left]-d)*9)+clamp((raw[right]-d)*9)+
-                 clamp((raw[up]-d)*9)+clamp((raw[down]-d)*9);
-      }
-      vectors[j+3]=(0.69+0.31*d)*(1-0.052*contact);
+      // Reduce harsh specular transitions in areas of rapid normal variation.
+      const diffuse=1-.15*variation;
+      temp[j]=nx*diffuse;temp[j+1]=ny*diffuse;temp[j+2]=nz*diffuse;
+      temp[j+3]=(1-.043*occlusion)*(.98+.13*rho)*(1-.031*corners)*(.61+.71*lightness);
     }
-    return {w,h,key,vectors};
+    return {w,h,key,orientation,vectors:temp};
   }
   function dataFor(item) {
     if(!cache.has(item.id)){
@@ -107,41 +141,45 @@ window.RobinGeometryRenderer = (() => {
     return cache.get(item.id);
   }
 
-  // A movable warm key, cool fill and broad highlights on a neutral material.
-  // Recompute only the lighting when the visitor moves the light.
+  const tone = value => value<174?value:255-6561/(value-93);
+  // A broad warm key and cyan rim against a cool sky. Dragging moves
+  // the key and its highlight without re-filtering the maps.
   function shade(output,{w,h,vectors:v},x,y){
     const px=output.data;
-    const sx=x*1.42, sy=y*1.32, sz=.65;
+    const sx=x*1.34,sy=y*1.22,sz=.73;
     const inv=1/Math.sqrt(sx*sx+sy*sy+sz*sz);
-    const lx=sx*inv, ly=sy*inv, lz=sz*inv;
-    const half=1/Math.sqrt(2+2*lz);
-    let i=0;
-    for(let row=0;row<h;row++){
-      const sky=row/h, dy=1-2*sky-y*.82;
+    const lx=sx*inv,ly=sy*inv,lz=sz*inv,half=1/Math.sqrt(2+2*lz);
+    for(let row=0,i=0;row<h;row++){
+      const sky=row/h,dy=1-2*sky-y*.85;
       for(let col=0;col<w;col++,i+=4){
-        const ao=v[i+3];
+        const gain=v[i+3];
         px[i+3]=255;
-        if(!ao){
-          px[i]=19+48*sky;px[i+1]=37+75*sky;px[i+2]=69+96*sky;
+        if(gain<0){
+          const base=137*(-gain-1);
+          px[i]=27+base;px[i+1]=54+base;px[i+2]=89+base;
           continue;
         }
-        const nx=v[i], ny=v[i+1], nz=v[i+2];
-        const dot=nx*lx+ny*ly+nz*lz;
-        const dx=2*col/w-1-x*.82;
-        const falloff=.75+.41/(1+dx*dx+dy*dy);
-        const direct=Math.max(0,dot*.84+.16)*falloff;
-        const fill=Math.max(0,.76*nx+.25*ny+.25*nz);
+        const nx=v[i],ny=v[i+1],nz=v[i+2];
+        const dot=nx*lx+ny*ly+nz*lz, dx=2*col/w-1-x*.85;
+        const side=2*col/w-1;
+        const falloff=.36+1.12/(1+1.45*(dx*dx+dy*dy));
+        const direct=clamp((dot+.32)*.78)*falloff;
+        const rim=Math.max(0,.81*nx+.44*ny+.16*nz);
         let spec=Math.max(0,(dot+nz)*half);
-        spec*=spec;spec*=spec;spec*=spec;spec*=spec;
-        const shine=spec*34;
-        const ambient=ny*18+nz*17;
-        px[i]  =ao*(23+ambient+236*direct+22*fill+shine);
-        px[i+1]=ao*(46+ambient+159*direct+83*fill+shine);
-        px[i+2]=ao*(83+ambient+ 92*direct+98*fill+shine);
+        spec*=spec;spec*=spec;spec*=spec;
+        const shine=spec*spec*67*falloff;
+        const ambient=ny*12+nz*23;
+        const vertical=2*sky-1;
+        const edge=1-.125*(side*side+vertical*vertical);
+        const sheen=Math.max(0,ny)*(.28+.72*sky);
+        const streak=sheen/(1+10*(side-.39*x)*(side-.39*x));
+        const power=edge*gain;
+        px[i]   = tone(power*(42+ambient+296*direct+9*rim+shine+42*streak-12*sheen));
+        px[i+1] = tone(power*(51+ambient+179*direct+133*rim+shine+52*streak+9*sheen));
+        px[i+2] = tone(power*(110+ambient+57*direct+108*rim+shine+52*streak+42*sheen));
       }
     }
   }
-
   function unbind(canvas) {
     bindings.get(canvas)?.abort();
     bindings.delete(canvas);
@@ -151,23 +189,24 @@ window.RobinGeometryRenderer = (() => {
     const controller=new AbortController(),signal=controller.signal;
     bindings.set(canvas,controller);
     canvas.dataset.state="loading";
-    canvas.setAttribute("aria-label",item.title+(kind==="depth"?" · Relative depth":" · Shaded normals"));
+    canvas.setAttribute("aria-label",item.title+(kind==="depth"?" · Relative depth":kind==="orientation"?" · Surface orientations":" · Relit surface"));
     dataFor(item).then(data=>{
       if(signal.aborted||!canvas.isConnected)return;
       canvas.width=data.w;canvas.height=data.h;
       const ctx=canvas.getContext("2d");
-      const output=kind==="depth"?data.key:ctx.createImageData(data.w,data.h);
+      const fixed=kind==="depth"?data.key:kind==="orientation"?data.orientation:null;
+      const output=fixed || ctx.createImageData(data.w,data.h);
       let x=-.72,y=.68,frame=0;
       function paint(){
         frame=0;
         if(signal.aborted||!canvas.isConnected)return;
-        if(kind!=="depth")shade(output,data,x,y);
+        if(!fixed)shade(output,data,x,y);
         ctx.putImageData(output,0,0);
-        onLight?.(x,y);
         canvas.dataset.state="ready";
+        onLight?.(x,y);
       }
       paint();
-      if(!interactive || kind==="depth")return;
+      if(!interactive || fixed)return;
       canvas.tabIndex=0;
       canvas.setAttribute("aria-label",item.title+" · Drag or use arrow keys to move the light. Home resets.");
       const move=(a,b)=>{
@@ -197,5 +236,5 @@ window.RobinGeometryRenderer = (() => {
     });
     return ()=>controller.abort();
   }
-  return {bind,unbind,gradient};
+  return {bind,unbind,gradient,display,position};
 })();

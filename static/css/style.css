@@ -298,7 +298,7 @@ figcaption b { color: var(--ink); }
 /* Interactive Three.js 3D Point Cloud Viewer */
 .pc3d-stage {
   position: relative; flex: 1; min-height: 360px; border-radius: 10px; overflow: hidden;
-  background: radial-gradient(circle at 50% 45%, #f8fafc 0%, #e9eff7 100%);
+  background: radial-gradient(ellipse at 59% 52%, #174565, #0a213e 58%, #050f20);
   border: 1px solid var(--line); cursor: grab; user-select: none; touch-action: none;
 }
 .pc3d-stage:active { cursor: grabbing; }
@@ -306,20 +306,23 @@ figcaption b { color: var(--ink); }
 .pc3d-badge {
   position: absolute; z-index: 2; pointer-events: none;
   font: 600 10.8px/1 var(--mono); padding: 5px 9px; border-radius: 6px;
-  background: rgba(255, 255, 255, .86); color: var(--ink);
-  border: 1px solid var(--line); backdrop-filter: blur(6px);
 }
 .pc3d-badge.tl { top: 10px; left: 10px; }
-.pc3d-badge.br { bottom: 10px; right: 10px; color: var(--ink-soft); }
+.pc3d-badge.br { bottom: 10px; right: 10px; }
 .pc3d-size-pill {
   position: absolute; bottom: 10px; left: 10px; z-index: 2;
   display: inline-flex; align-items: center; gap: 7px;
   font: 600 10.8px/1 var(--mono); padding: 4px 9px; border-radius: 6px;
-  background: rgba(255, 255, 255, .88); color: var(--ink-soft);
-  border: 1px solid var(--line); backdrop-filter: blur(6px);
+}
+.pc3d-size-pill, .pc3d-badge {
+  color: #e4f3ff; border: 1px solid #b1dfff33; background: #07152d94; backdrop-filter: blur(6px);
+}
+@media (max-width: 415px) {
+  .pc3d-badge.br { display:none; }
+  #geo-cmp .lab { font-size: 10px; padding: 5px; }
 }
 .pc3d-size-pill input[type="range"] {
-  width: 66px; height: 4px; accent-color: var(--navy); cursor: pointer; margin: 0;
+  width: 66px; height: 4px; accent-color: #7deedc; cursor: pointer; margin: 0;
 }
 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
 .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
@@ -554,8 +557,9 @@ figcaption b { color: var(--ink); }
   .jump-route { cursor: default; }
 }
 .jump-preview :is(img,canvas) { display: block; width: 100%; max-height: 78vh; object-fit: contain; background: #0f172a; }
-.jump-preview canvas[tabindex], .rw-map-window canvas { touch-action: none; cursor: grab; }
-.jump-preview canvas[tabindex]:active, .rw-map-window canvas:active { cursor: grabbing; }
+.rw-map-window .rw-derived { pointer-events: none; }
+.jump-preview canvas[tabindex], .rw-map-window .rw-relight { touch-action: none; cursor: grab; }
+.jump-preview canvas[tabindex]:active, .rw-map-window .rw-relight:active { cursor: grabbing; }
 .jump-preview canvas:focus-visible, #rw-showcase .rw-map-window canvas:focus-visible {
   outline: 3px solid #54d7bd; outline-offset: -3px;
 }

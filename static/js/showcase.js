@@ -83,8 +83,7 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
   function choose(key,index,automatic=false) {
     model.turn(key,index,automatic);
     if (face===key && tile===index && content.childElementCount) return;
-    const previousMap=$(".rw-map-window canvas");
-    if (previousMap) window.RobinGeometryRenderer?.unbind(previousMap);
+    content.querySelectorAll(".rw-map-window canvas").forEach(c=>window.RobinGeometryRenderer?.unbind(c));
     if (video) {
       video.onplay=video.onpause=video.ontimeupdate=video.onended=video.onseeked=video.onerror=video.onloadedmetadata=null;
       video.pause();
@@ -211,32 +210,39 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
     content.innerHTML=
       '<div class="rw-map-window">' +
       '<img class="rw-after" draggable="false" alt="">' +
+      '<canvas class="rw-derived" hidden></canvas>' +
       '<img class="rw-before" draggable="false" alt="">' +
       (aligned ? '<div class="rw-cut"><span>'+ $icon("m8 8-4 4 4 4m8-8 4 4-4 4")+'</span></div>' +
         '<input class="rw-wipe" type="range" min="0" max="100" value="38" aria-label="Compare RGB and prediction">' : "") +
-      '<canvas hidden></canvas>' +
+      '<canvas class="rw-relight" hidden></canvas>' +
       '<span class="rw-map-tip rw-light-tip" hidden><i></i>Drag to relight</span>' +
       '<span class="rw-map-tip geo-depth-key" hidden>Far <i></i> Near</span>' +
       '</div><div class="rw-map-footer"><strong></strong><div class="rw-extra"></div></div>';
     const before=$(".rw-before"),after=$(".rw-after"),wipe=$(".rw-wipe");
     const controls=$(".rw-extra");
     const divider=$(".rw-cut");
-    const canvas=$(".rw-map-window canvas"), tip=$(".rw-light-tip"), scale=$(".geo-depth-key");
+    const derived=$(".rw-derived"),canvas=$(".rw-relight"), tip=$(".rw-light-tip"), scale=$(".geo-depth-key");
     const labels={rgb:"RGB",depth:"Depth",normals:"Normals"};
     if (renderer) {
       labels.relight="Relight";
-      scale.style.setProperty("--geo-key",renderer.gradient(item,false));
+      canvas.title="Illustrative lighting from the normals, with RGB detail where aligned";
     }
     let prediction=item.mode;
     before.src=item.rgb;
     before.alt=item.title+" · Input RGB";
     $(".rw-map-footer strong").textContent=item.title;
+    function displayMap(){
+      const ready=derived.dataset.state==="ready" && derived.dataset.view===prediction;
+      derived.hidden=!ready || mode==="rgb" || mode==="relight";
+      after.hidden=ready || mode==="rgb" || mode==="relight";
+      if(renderer) scale.style.setProperty("--geo-key",renderer.gradient(item,ready));
+    }
     function update(position, relight=false) {
       mode=relight ? "relight" : position===100 ? "rgb" : prediction;
       controls.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.view===mode));
       canvas.hidden=tip.hidden=!relight;
       scale.hidden=!renderer || mode!=="depth" || position>0;
-      after.hidden=relight || position===100;
+      displayMap();
       before.hidden=relight || position===0;
       $(".rw-map-window").style.setProperty("--cut",position+"%");
       if (!wipe) return;
@@ -264,6 +270,12 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
       }
       if (key!=="rgb") {
         prediction=key;
+        if (renderer && derived.dataset.view!==key) {
+          derived.dataset.view=key;
+          renderer.bind(derived,item,key==="depth"?"depth":"orientation",{
+            onLight:displayMap,onError:displayMap
+          });
+        }
         after.src=item[key];
         after.alt=item.title+(key==="depth"?" · Inverse depth":" · Surface normals");
       }
@@ -274,8 +286,8 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
       button.type="button";
       button.textContent=label;
       button.dataset.view=key;
-      button.title={rgb:"Input image",depth:"Inverse depth",normals:"Surface normals",
-        relight:"Shade the predicted normals · drag or use arrow keys to move the light"}[key];
+      button.title={rgb:"Input image",depth:"Relative depth · brighter is closer",normals:"Surface normals · filtered display",
+        relight:"Relit illustration · drag or use arrow keys to move the light"}[key];
       button.onclick=()=>show(key);
       controls.append(button);
     }
@@ -283,8 +295,13 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
       wipe.oninput=()=>update(Number(wipe.value));
       wipe.ondblclick=()=>update(38);
     }
-    show(item.mode,true);
-    if (renderer) show("relight");
+    // Silhouettes and thin structures read most clearly in relative depth.
+    if (!renderer) show(item.mode,true);
+    else if (["racer","train","courtyard","cats"].includes(item.id)) show("depth");
+    else {
+      show(item.mode,true);
+      show("relight");
+    }
   }
   function question(item) {
     content.innerHTML=

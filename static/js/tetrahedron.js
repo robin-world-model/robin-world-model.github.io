@@ -45,6 +45,8 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   let focus = "sim", index = 0, hover = null, drag = null, movement = null;
   let width, height, dpr, visible = false, frameId = 0, lastPaint = 0;
 
+  const orbit = window.RobinOrbit?.(ctx, queue);
+
   // Each face passes the camera once per orbit. Automatic selections must
   // follow the pose without starting another animation towards a preset.
   const spinAxis = new V(.335,.918,-.215).normalize();
@@ -224,6 +226,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
     if (spinning) {
       // Integrate visible time only. No jump on hover exit or after a background tab.
       const elapsed=lastSpin ? Math.min(64,now-lastSpin) : 0;
+      orbit?.advance(elapsed);
       pose.premultiply(spinStep.setFromAxisAngle(spinAxis,elapsed*Math.PI*2/orbitMs)).normalize();
       lastSpin=now;
     } else lastSpin=0;
@@ -233,10 +236,11 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
       if(p>=1) movement=null;
     }
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,width,height);
+    orbit?.draw(width, height, false);
     const pts=vertices.map(v=>v.clone().applyQuaternion(pose));
     const xs=pts.map(p=>p.x), ys=pts.map(p=>p.y);
     const x0=(Math.min(...xs)+Math.max(...xs))/2, y0=(Math.min(...ys)+Math.max(...ys))/2;
-    const scale=Math.min(width*.594, height*.588, height*.918/(Math.max(...ys)-Math.min(...ys)));
+    const scale=Math.min(width*.516, height*.510, height*.815/(Math.max(...ys)-Math.min(...ys)));
     pts.forEach(p=>{p.x=width/2+(p.x-x0)*scale;p.y=height*.476-(p.y-y0)*scale;});
     // Fill bevel seams where adjacent faces meet, including edge-on views.
     ctx.lineWidth = Math.max(2,scale * .013);
@@ -260,6 +264,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
       }
     }
     visibleFaces.forEach(f=>drawFace(f.face,pts,f.normal));
+    orbit?.draw(width, height, true, pts);
     const active=regions.find(p=>p.selected);
     if(active && active.facing>0.08)marker(active,now);
     if(movement || spinning || (animateVideo && active))queue();
