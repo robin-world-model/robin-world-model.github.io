@@ -1,0 +1,145 @@
+WEBVTT
+
+00:00.460 --> 00:02.620
+What if you could stop time in a video,
+
+00:02.650 --> 00:04.060
+but keep moving the camera?
+
+00:09.010 --> 00:10.240
+Meet ROBIN-WORLD.
+
+00:10.340 --> 00:13.480
+One model that understands
+spatial relationships
+
+00:13.510 --> 00:16.110
+and simulates the scene
+from new viewpoints.
+
+00:16.400 --> 00:18.390
+A vision-language model guides
+
+00:18.400 --> 00:20.830
+a 33-billion-parameter
+diffusion transformer.
+
+00:21.050 --> 00:23.060
+It generates video and geometry.
+
+00:23.240 --> 00:25.490
+Geometry feeds back into spatial reasoning.
+
+00:26.890 --> 00:28.170
+Look down this aisle.
+
+00:28.480 --> 00:30.150
+Which surfaces face us?
+
+00:31.020 --> 00:33.140
+How far back do the shelves go?
+
+00:34.810 --> 00:36.270
+From a single image,
+
+00:36.300 --> 00:38.790
+ROBIN-WORLD predicts perspective fields,
+
+00:39.110 --> 00:42.020
+inverse depth, and surface normals.
+
+00:42.960 --> 00:45.730
+These maps go back into
+the vision-language model,
+
+00:46.010 --> 00:47.590
+aligned with the image features.
+
+00:48.540 --> 00:50.940
+We call this Chain of Geometric Thought.
+
+00:51.380 --> 00:53.010
+Now combine two views.
+
+00:53.160 --> 00:55.300
+As you enter through the white door,
+
+00:55.330 --> 00:57.060
+which way to the TV?
+
+00:57.410 --> 00:59.300
+Direct says it’s unclear.
+
+00:59.470 --> 01:01.560
+With geometry, the model answers,
+
+01:01.600 --> 01:02.800
+“Turn right.”
+
+01:03.190 --> 01:06.770
+Accuracy improves on all four benchmarks.
+
+01:07.010 --> 01:09.050
+On the full BLINK validation set,
+
+01:09.120 --> 01:11.620
+it rises by 2.50 percentage points.
+
+01:12.150 --> 01:15.850
+Here, a single camera correction
+cuts the roll error
+
+01:15.880 --> 01:19.020
+from 2.5 degrees to 0.8.
+
+01:19.770 --> 01:21.770
+Now give the model a camera path.
+
+01:22.400 --> 01:25.490
+It generates video one chunk at a time,
+
+01:26.070 --> 01:29.060
+with just four denoising steps per chunk.
+
+01:30.040 --> 01:31.810
+Need only a few viewpoints?
+
+01:32.030 --> 01:33.700
+A shared predictive state
+
+01:33.840 --> 01:36.200
+lets the model jump directly to each one,
+
+01:36.400 --> 01:38.900
+without generating the frames in between.
+
+01:39.440 --> 01:41.920
+And here’s the trick
+behind that opening shot.
+
+01:42.500 --> 01:46.050
+Camera pose and scene time
+are controlled separately.
+
+01:46.500 --> 01:49.190
+Hold time still, and move the camera.
+
+01:49.530 --> 01:51.020
+As we circle the scene,
+
+01:51.060 --> 01:54.610
+the model projects the same 3D points
+
+01:54.640 --> 01:56.280
+into each new view.
+
+01:56.470 --> 01:57.470
+ROBIN-WORLD.
+
+01:57.560 --> 02:00.390
+One model uses geometry
+to guide generation,
+
+02:00.520 --> 02:03.670
+and generated geometry
+to answer spatial questions.

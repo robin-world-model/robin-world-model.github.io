@@ -18,6 +18,55 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  // The link remains a direct MP4 fallback. Assign a stream only on activation.
+  const film = document.getElementById("film");
+  if (film) {
+    const cover = film.querySelector(".film-cover");
+    const movie = film.querySelector("video");
+    const hero = film.closest(".hero");
+    cover.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const compact = matchMedia("(max-width: 760px)").matches || navigator.connection?.saveData;
+      movie.poster = cover.querySelector("img").currentSrc;
+      movie.src = compact ? cover.dataset.mobile : cover.href;
+      cover.hidden = true;
+      movie.hidden = false;
+      movie.focus({ preventScroll: true });
+      movie.play().catch(() => { /* Native controls remain available. */ });
+      const rect = film.getBoundingClientRect();
+      if (rect.top < nav.offsetHeight || rect.bottom > innerHeight) {
+        film.scrollIntoView({ block: "center" });
+      }
+    });
+    movie.addEventListener("playing", () => hero.classList.add("film-playing"));
+    const resumeMosaic = () => hero.classList.remove("film-playing");
+    movie.addEventListener("pause", resumeMosaic);
+    movie.addEventListener("error", () => {
+      resumeMosaic();
+      movie.hidden = true;
+      cover.hidden = false;
+      const alternative = movie.src === cover.href ? cover.dataset.mobile : cover.href;
+      cover.dataset.mobile = cover.href = alternative;
+    });
+  }
+
+  // Keep the muted previews farther down the page off the initial network path.
+  const demoObserver = new IntersectionObserver((entries, observer) => {
+    for (const {target, isIntersecting} of entries) {
+      if (isIntersecting) {
+        if (!target.hasAttribute("src")) target.src = target.dataset.src;
+        target.play().catch(() => {});
+        if (target.controls) observer.unobserve(target);
+      } else if (!target.controls) {
+        target.pause();
+      }
+    }
+  }, { rootMargin: "120px 0px" });
+  const cameraClip = document.getElementById("cam-pillar-vid");
+  if (cameraClip) demoObserver.observe(cameraClip);
+
+
   // ---------- 2. Hero drifting mosaic (World Sim + Depth + Normals + 3D Point Clouds + Camera Fields) ----------
   const mosaic = document.getElementById("mosaic");
   if (mosaic && demos.length) {
@@ -64,6 +113,7 @@
       const doubled = shifted.concat(shifted);
       doubled.forEach((src) => {
         const img = document.createElement("img");
+        img.fetchPriority = "low";
         img.src = src;
         img.alt = "";
         img.loading = "eager";
@@ -2188,7 +2238,6 @@
     expChips.querySelectorAll(".chip").forEach((b) => b.classList.toggle("on", b.dataset.key === demo.key));
     expVid.src = demo.video;
     expVid.poster = demo.poster;
-    expVid.load();
     if (autoPlay) expVid.play().catch(() => {});
     expTitle.textContent = demo.title;
     expModeBadge.textContent = demo.perspective === "third_person" ? "Third-Person Orbit" : "First-Person 6-DoF";
@@ -2624,14 +2673,15 @@
       preview.muted = preview.defaultMuted = true;
       preview.playsInline = true;
       preview.loop = true;
-      preview.autoplay = true;
+      preview.preload = "none";
       preview.poster = clip.poster;
-      preview.src = clip.vid.replace("/bullet_time/", "/bullet_time/previews/");
+      preview.dataset.src = clip.vid.replace("/bullet_time/", "/bullet_time/previews/");
       const title = document.createElement("span");
       title.textContent = clip.label;
       tile.append(preview, title);
       tile.addEventListener("click", () => enlarge(clip, preview));
       freezeGrid.appendChild(tile);
+      demoObserver.observe(preview);
     }
 
     const requestedOrbit = new URLSearchParams(location.search).get("bullet");

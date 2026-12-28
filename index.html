@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=geo-5">
+<link rel="stylesheet" href="static/css/style.css?v=film-1">
 <link rel="stylesheet" href="static/css/showcase.css?v=geo-4">
 </head>
 <body>
@@ -70,6 +70,22 @@
       <a class="btn" href="#benchmarks">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 3 5-6"/></svg>Benchmarks
       </a>
+    </div>
+
+    <div class="film" id="film">
+      <a class="film-cover" href="static/video/overview/robin-world-1080.mp4"
+         data-mobile="static/video/overview/robin-world-720.mp4" aria-label="Play Robin-World project video, 2 minutes 8 seconds">
+        <img src="static/video/overview/courtyard-1600.webp" alt="" width="1600" height="900"
+             srcset="static/video/overview/courtyard-768.webp 768w, static/video/overview/courtyard-1600.webp 1600w"
+             sizes="(max-width: 760px) 92vw, 940px" fetchpriority="high">
+        <span class="film-play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4.7a1.7 1.7 0 0 1 2.54-1.48l12.61 7.3a1.7 1.7 0 0 1 0 2.96l-12.61 7.3A1.7 1.7 0 0 1 5 19.3Z"/></svg></span>
+        <time datetime="PT2M8S">2:08</time>
+      </a>
+      <video hidden width="1920" height="1080" playsinline controls preload="none"
+             aria-label="Robin-World — Unifying 3D Spatial Reasoning and World Simulation">
+        <track kind="captions" src="static/video/overview/robin-world.en.vtt" srclang="en" label="English">
+        <track kind="subtitles" src="static/video/overview/robin-world.zh.vtt" srclang="zh-Hans" label="简体中文">
+      </video>
     </div>
   </div>
   <a class="scrollcue" href="#showcase"><span></span>Explore four spatial pillars</a>
@@ -506,7 +522,7 @@
           <span class="auto-pill"><span class="adot"></span>Live Motion Video</span>
         </div>
         <div class="cam-vid-box">
-          <video id="cam-pillar-vid" controls autoplay muted loop playsinline preload="metadata" poster="static/video/pillars/cam.jpg" src="static/video/pillars/cam.mp4"></video>
+          <video id="cam-pillar-vid" controls muted loop playsinline preload="none" poster="static/video/pillars/cam.jpg" src="static/video/pillars/cam.mp4"></video>
         </div>
         <p class="small muted" style="margin:10px 0 0">The overlay marks gravity-aligned pixel up-vectors, the horizon, and latitude curves.</p>
       </div>
@@ -755,7 +771,7 @@
 
     <div class="explorer-grid reveal">
       <div class="explorer-vid-box">
-        <video id="exp-vid" controls muted loop playsinline preload="metadata"></video>
+        <video id="exp-vid" controls muted loop playsinline preload="none"></video>
         <div class="explorer-overlay">
           <span class="pill-tag" id="exp-title">Loading…</span>
           <span class="pill-tag accent" id="exp-mode-badge">6-DoF Rollout</span>
@@ -1037,6 +1053,6 @@
 <script src="static/js/geometry-examples.js?v=tetra-3"></script>
 <script src="static/js/geometry-renderer.js?v=geo-5"></script>
 <script src="static/js/showcase.js?v=geo-5"></script>
-<script src="static/js/main.js?v=geo-5"></script>
+<script src="static/js/main.js?v=film-1"></script>
 </body>
 </html>
