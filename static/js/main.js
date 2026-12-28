@@ -18,22 +18,62 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // The link remains a direct MP4 fallback. Assign a stream only on activation.
+  // Start the film in view, without fetching it on visits to a lower section.
   const film = document.getElementById("film");
   if (film) {
     const cover = film.querySelector(".film-cover");
     const movie = film.querySelector("video");
     const hero = film.closest(".hero");
+    let inView = false;
+    // The hero can briefly be visible before the browser scrolls to a deep link.
+    let waitingForAnchor = Boolean(document.getElementById(location.hash.slice(1))?.closest("section"));
+    let startWhenVisible = true;
+
+    function startFilm(manual) {
+      startWhenVisible = false;
+      if (!movie.hasAttribute("src")) {
+        const compact = matchMedia("(max-width: 760px)").matches || navigator.connection?.saveData;
+        const poster = cover.querySelector("img");
+        movie.poster = poster.currentSrc || poster.src;
+        movie.src = compact ? cover.dataset.mobile : cover.href;
+      }
+      cover.hidden = true;
+      movie.hidden = false;
+      if (manual) {
+        movie.muted = false;
+        movie.focus({ preventScroll: true });
+      }
+      movie.play().catch(error => {
+        // Some mobile browsers block even muted playback in low-power mode.
+        if (error.name === "NotAllowedError" && movie.paused) {
+          movie.hidden = true;
+          cover.hidden = false;
+        }
+      });
+    }
+
+    function syncFilm() {
+      if (document.pictureInPictureElement === movie || movie.webkitDisplayingFullscreen) return;
+      if (inView && !document.hidden) {
+        if (!waitingForAnchor && startWhenVisible && !movie.ended) startFilm(false);
+      } else if (!movie.paused) {
+        // Resume only a film we paused ourselves. Never restart audible playback.
+        startWhenVisible = movie.muted;
+        movie.pause();
+      }
+    }
+
+    new IntersectionObserver(([entry]) => {
+      inView = entry.intersectionRatio >= 0.5;
+      if (!inView) waitingForAnchor = false;
+      syncFilm();
+    }, { threshold: 0.5, rootMargin: "-58px 0px 0px" }).observe(film);
+    document.addEventListener("visibilitychange", syncFilm);
+    movie.addEventListener("leavepictureinpicture", syncFilm);
     cover.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const compact = matchMedia("(max-width: 760px)").matches || navigator.connection?.saveData;
-      movie.poster = cover.querySelector("img").currentSrc;
-      movie.src = compact ? cover.dataset.mobile : cover.href;
-      cover.hidden = true;
-      movie.hidden = false;
-      movie.focus({ preventScroll: true });
-      movie.play().catch(() => { /* Native controls remain available. */ });
+      startFilm(true);
       const rect = film.getBoundingClientRect();
       if (rect.top < nav.offsetHeight || rect.bottom > innerHeight) {
         film.scrollIntoView({ block: "center" });
@@ -48,6 +88,7 @@
       cover.hidden = false;
       const alternative = movie.src === cover.href ? cover.dataset.mobile : cover.href;
       cover.dataset.mobile = cover.href = alternative;
+      movie.removeAttribute("src");
     });
   }
 

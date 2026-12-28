@@ -178,7 +178,7 @@ a:hover { text-decoration: underline; }
 .hero .badge, .hero .subtitle { text-wrap: balance; }
 .hero .film {
   width: min(100%, clamp(640px, calc(110svh - 178px), 940px));
-  margin: clamp(18px, 2.4svh, 28px) auto 0;
+  margin: clamp(42px, 7svh, 76px) auto 0;
   position: relative;
   aspect-ratio: 16 / 9;
   background: var(--ink);
@@ -217,16 +217,21 @@ a:hover { text-decoration: underline; }
 .hero .scrollcue span { height: 25px; width: 17px; }
 
 @media (min-width: 761px) and (max-height: 810px) {
-  .hero { padding-block: 72px 12px; row-gap: 12px; }
+  .hero { padding-block: 72px 12px; }
   .hero .badge { padding-block: 4px; font-size: 10.5px; }
   .hero h1 { font-size: clamp(54px, 8.3svh, 68px); margin-block: 9px 5px; }
   .hero .subtitle { margin-top: 4px; font-size: 21px; }
   .hero .buttons, .hero .pillar-btns { margin-block: 10px 0; }
   .hero :is(.btn, .pbtn) { padding: 6px 14px; font-size: 12.5px; line-height: 1.45; }
 }
+/* Leave the first viewport to the project links and film on shorter desktops. */
+@media (min-width: 761px) and (max-height: 980px) {
+  .hero { min-height: calc(100svh + 66px); row-gap: 32px; }
+}
 @media (max-width: 760px) {
   .hero { padding-inline: clamp(12px, 3.8vw, 22px); }
   .hero .inner { max-width: 620px; }
+  .hero .film { margin-top: clamp(34px, 6svh, 54px); }
   .hero .badge { font-size: 10px; padding: 5px 12px; }
   .hero h1 { margin-top: 14px; font-size: clamp(34px, 11.5vw, 54px); }
   .hero .subtitle { max-width: 24em; }
