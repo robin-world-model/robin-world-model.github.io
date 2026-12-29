@@ -1103,8 +1103,8 @@
     setFb(0);
   }
 
-  // These display-only views use the paper's map figures. The library lift uses
-  // its figure color key. The six reference scenes have separate depth data.
+  // The gallery and its illustrative lifts share the archived map figures.
+  // Six additional reference scenes use separate grayscale depth maps.
   const geoGallery = document.getElementById("geo-gallery");
   const examples = window.RobinGeometryExamples || [];
   const geoViews = [...document.querySelectorAll("#geo-gallery [data-view]")];
@@ -1112,22 +1112,33 @@
   const sceneStrip = document.getElementById("geo-gallery-scenes");
   const renderer = window.RobinGeometryRenderer;
   const originalLabels = { rgb: "Input RGB", depth: "Inverse depth", normals: "Surface normals" };
-  const renderLabels = { rgb: "Input RGB", depth: "Relative depth", normals: "Relit surface" };
-  let geoIndex = 0, rendered = !!renderer;
+  const renderLabels = { ...originalLabels, depth: "Relative depth" };
+  const relightLabels = { ...renderLabels, normals: "Relit surface" };
+  const normalKey = document.getElementById("geo-normal-key");
+  if (renderer && normalKey) renderer.normalKey(normalKey);
+  let geoIndex = 0, geoStyle = renderer ? "rendered" : "original";
+  function mapKind(view) {
+    if (view !== "normals") return view;
+    return geoStyle === "relight" ? "relight" : "orientation";
+  }
   function showGeometryExample(index, mode) {
     const scene = examples[index];
     if (!scene) return;
     geoIndex = index;
-    if (mode) rendered = !!renderer && mode !== "normals";
-    const labels = rendered ? renderLabels : originalLabels;
+    if (renderer && mode) geoStyle = mode === "relight" ? "relight" : "rendered";
+    const rendered = geoStyle !== "original";
+    const labels = !rendered ? originalLabels : geoStyle === "relight" ? relightLabels : renderLabels;
+    if (normalKey) normalKey.hidden = geoStyle !== "rendered";
     document.getElementById("geo-gallery-title").textContent = scene.title;
     document.getElementById("geo-gallery-count").textContent = (index + 1) + " / " + examples.length;
-    geoGallery.querySelector(".geo-explanation").textContent = rendered
-      ? "Open the relit view and drag the light. It uses filtered normals and RGB detail where aligned."
-      : "Original maps from the paper. Depth colors indicate relative distance within this scene.";
+    geoGallery.querySelector(".geo-explanation").textContent = !rendered
+      ? "Original maps from the paper. Depth is relative to each scene."
+      : geoStyle === "relight" ? "Enlarge the relit surface and drag to move the light."
+      : "Depth uses surface shading. Normal colors show orientation.";
+    geoGallery.style.setProperty("--geo-aspect", scene.id === "cats" ? "4 / 3" : "7 / 4");
     if (renderer) geoGallery.style.setProperty("--geo-key", renderer.gradient(scene, rendered));
     geoStyles.forEach(button => button.setAttribute("aria-pressed",
-      button.dataset.style === (rendered ? "rendered" : "original")));
+      button.dataset.style === geoStyle));
     [...sceneStrip.children].forEach((button, i) => button.setAttribute("aria-pressed", i === index));
     geoViews.forEach(button => {
       const view = button.dataset.view;
@@ -1142,9 +1153,9 @@
       img.hidden = rendered;
       canvas.hidden = !rendered;
       if (!rendered) return renderer?.unbind(canvas);
-      renderer.bind(canvas, scene, view, {
+      renderer.bind(canvas, scene, mapKind(view), {
         onError() {
-          rendered = false;
+          geoStyle = "original";
           showGeometryExample(index);
         }
       });
@@ -1160,14 +1171,15 @@
     full.alt = caption.textContent = img.alt;
     if (img.hidden) {
       const canvas = document.createElement("canvas");
-      const relight = view === "normals";
+      const relight = mapKind(view) === "relight";
       const scene = examples[geoIndex];
-      caption.textContent = scene.title + " · " + renderLabels[view] +
-        (relight ? " · Drag or use arrow keys to move the light" : " · Brighter is closer");
+      const hint = relight ? "Drag or use the arrow keys to move the light" :
+        view === "depth" ? "Indigo is far, gold is near" : "Color indicates surface orientation";
+      caption.textContent = [scene.title, button.querySelector("span").textContent, hint].join(" · ");
       if (relight) canvas.tabIndex = 0;
       full.hidden = true;
       full.before(canvas);
-      renderer.bind(canvas, scene, view, {
+      renderer.bind(canvas, scene, mapKind(view), {
         interactive: relight,
         onError() {
           canvas.remove();
@@ -1186,12 +1198,14 @@
   }
   if (geoGallery && examples.length) {
     if (!renderer) {
+      geoGallery.querySelector(".geo-to-cloud").hidden = true;
       geoGallery.querySelector(".geo-display").hidden = true;
       geoGallery.querySelector(".geo-depth-key").hidden = true;
     }
     geoStyles.forEach(button => button.addEventListener("click", () => {
-      rendered = button.dataset.style === "rendered";
+      geoStyle = button.dataset.style;
       showGeometryExample(geoIndex);
+      renderGeo(false);
     }));
     examples.forEach((scene, index) => {
       const button = document.createElement("button");
@@ -1202,7 +1216,7 @@
       img.src = scene.rgb;
       img.alt = "";
       button.append(img);
-      button.addEventListener("click", () => showGeometryExample(index));
+      button.addEventListener("click", () => selectGeometry(index));
       sceneStrip.append(button);
     });
     geoViews.forEach(button => button.addEventListener("click", () => enlargeGeometry(button)));
@@ -1269,15 +1283,32 @@
       note: "Compare the road surface, vehicles, and guardrails in the rain.",
     },
   ];
-  const library = examples.find(item => item.id === "library");
-  if (library && renderer?.position) GEO_SCENES.unshift({
-    label:library.title, rgb:library.rgb, paletteDepth:true,
-    maps:{
-      depth:{pred:library.depth, name:"Inverse Depth ρ"},
-      normals:{pred:library.normals, name:"Surface Normals N"}
-    },
-    note:"Illustrative 3D view from the paper’s color-coded depth map. The scene has no metric scale."
-  });
+  // Slot zero tracks the gallery. The other six comparisons keep their
+  // original reference data, controls and independent point clouds.
+  function galleryScene(item) {
+    const split = item.id === "racer" || item.id === "dining";
+    return {
+      id: item.id, label: item.title, rgb: item.rgb, paletteDepth: item.id !== "cats", split,
+      maps: {
+        depth: { pred: item.depth, name: "Inverse Depth ρ" },
+        normals: { pred: item.normals, name: "Surface Normals N" }
+      },
+      note: split ? "The input and prediction have different crops. Both are shown in full." :
+        "Drag the divider to compare the input with its geometry."
+    };
+  }
+  function selectGeometry(index, mode) {
+    const item = examples[index];
+    if (!item) return;
+    showGeometryExample(index, mode);
+    if (!renderer) return;
+    GEO_SCENES[0] = galleryScene(item);
+    geoSceneIdx = 0;
+    if (mode === "depth" || mode === "normals") geoMod = mode;
+    geoSceneChips.firstElementChild.textContent = item.title;
+    renderGeo();
+  }
+  if (examples.length && renderer) GEO_SCENES.unshift(galleryScene(examples[0]));
   let geoSceneIdx = 0;
   let geoMod = "depth";
   let geoLeftMode = "rgb";
@@ -1292,6 +1323,8 @@
   const geoRightImg = document.getElementById("geo-right-img");
   const geoLeftLab = document.getElementById("geo-left-lab");
   const geoRightLab = document.getElementById("geo-right-lab");
+  const geoRightCanvas = document.getElementById("geo-right-canvas");
+  const comparison = document.getElementById("geo-cmp");
   const geoNote = document.getElementById("geo-note");
 
   // ---------- 7B. Interactive Three.js 3D Point Cloud & Frustum Viewer ----------
@@ -1308,11 +1341,13 @@
   if (pcStage && pcCanvas && window.THREE && THREE.OrbitControls) {
     try {
       const renderer = new THREE.WebGLRenderer({ canvas: pcCanvas, antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      // A modest supersample on 1× screens prevents sub-pixel shelves
+      // and window frames from sparkling as they rotate through a pixel.
+      renderer.setPixelRatio(Math.min(2, Math.max(1.65, window.devicePixelRatio || 1)));
       renderer.setClearColor(0x000000, 0);
 
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(44, 1, 0.05, 80);
+      const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 80);
       const controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.08;
@@ -1325,9 +1360,9 @@
       const worldGroup = new THREE.Group();
       scene.add(worldGroup);
 
-      const gridHelper = new THREE.GridHelper(7.2, 24, 0x85c5fc, 0x4b92c7);
+      const gridHelper = new THREE.GridHelper(7.2, 24, 0x89deff, 0x6eb3dc);
       gridHelper.material.transparent = true;
-      gridHelper.material.opacity = .21;
+      gridHelper.material.opacity = .17;
       gridHelper.material.depthWrite = false;
       gridHelper.position.set(0, -1.35, -2.2);
       worldGroup.add(gridHelper);
@@ -1340,7 +1375,7 @@
       const ptMat = new THREE.ShaderMaterial({
         uniforms: {
           pixels: { value: 1 },
-          cap: { value: 3.4 * renderer.getPixelRatio() },
+          cap: { value: 5.2 * renderer.getPixelRatio() },
           gain: { value: Number(pcSizeSlider?.value || 44) / 44 },
           focal: { value: 1 }
         },
@@ -1359,8 +1394,10 @@
             float dist = max(.01,-p.z);
             vec2 du = u.xy + u.z*p.xy/dist;
             vec2 dv = v.xy + v.z*p.xy/dist;
-            float size = sqrt(dot(du,du) + dot(dv,dv)) * pixels / dist;
-            gl_PointSize = max(1.,clamp(size*1.13,1.42,cap)*gain);
+            // Cover the longer diagonal of the projected pixel, including
+            // the shear from the current viewpoint. Bound outliers at edges.
+            float size = sqrt(dot(du,du)+dot(dv,dv)+2.*abs(dot(du,dv))) * pixels / dist;
+            gl_PointSize = max(1.,clamp(size*1.14,1.52,cap)*gain);
             tint = color;
           }`,
         fragmentShader: `
@@ -1369,7 +1406,7 @@
             vec2 uv = gl_PointCoord - .5;
             float r = dot(uv,uv);
             if (r > .25) discard;
-            gl_FragColor = vec4(tint*(1.055-.18*smoothstep(.1,.25,r)), 1.);
+            gl_FragColor = vec4(tint, 1.);
           }`
       });
 
@@ -1382,7 +1419,7 @@
       let pcColorMode = "depth";
       let pcCurData = null;
       let pcVisible = false;
-      let pcReqId = 0;
+      let pcReqId = 0, rafId = 0;
       let pendingScene = null;
 
       function loadImg(src) {
@@ -1401,7 +1438,7 @@
           part.material.dispose();
         }
         frustumGroup.clear();
-        const fz = -0.58;
+        const fz = -0.42;
         const hh = Math.tan((28 * Math.PI) / 180) * Math.abs(fz);
         const hw = hh * aspect;
         const verts = new Float32Array([
@@ -1416,11 +1453,11 @@
         ]);
         const fg = new THREE.BufferGeometry();
         fg.setAttribute("position", new THREE.BufferAttribute(verts, 3));
-        const fl = new THREE.LineSegments(fg, new THREE.LineBasicMaterial({ color: 0xff996d }));
+        const fl = new THREE.LineSegments(fg, new THREE.LineBasicMaterial({ color: 0xffcb7b }));
         frustumGroup.add(fl);
         const dot = new THREE.Mesh(
-          new THREE.SphereGeometry(0.032, 12, 12),
-          new THREE.MeshBasicMaterial({ color: 0xff794c })
+          new THREE.SphereGeometry(0.026, 16, 12),
+          new THREE.MeshBasicMaterial({ color: 0xffb259 })
         );
         frustumGroup.add(dot);
       }
@@ -1437,19 +1474,38 @@
           ptGeo.attributes.color.array = colArr;
           ptGeo.attributes.color.needsUpdate = true;
         }
+        requestRender();
       }
 
+      const up = new THREE.Vector3(0,1,0);
+      // Open each view from the side with fewer disocclusions. The archived
+      // depth maps contain only the surfaces seen by the original camera.
+      const views = {
+        library: [-.73, .285],
+        courtyard: [.25, .16],
+        camcorder: [-.17, .08],
+        train: [-.15, .08],
+        "dense_0_0.jpg": [-.2, -.3],
+        "dense_1_0.jpg": [.19, .15],
+        "dense_gt_0_0.jpg": [.50, .32],
+        "dense_gt_1_0.jpg": [-.4, .21],
+        "dense_gt_3_0.jpg": [.31, -.14],
+        "dense_gt_4_0.jpg": [.24, .11]
+      };
       // Fit both the sensor origin and its samples inside the perspective
       // frustum. Each point gives a lower bound on the camera distance.
-      const up = new THREE.Vector3(0,1,0);
       function resetCameraView() {
         if (!pcCurData) return;
-        const forward = pcCurData.paletteDepth ? new THREE.Vector3(.86,.59,1) : new THREE.Vector3(.4,.25,1);
+        // Flush any remaining inertial movement before setting the pose.
+        controls.enableDamping = false;
+        controls.update();
+        controls.enableDamping = true;
+        const forward = new THREE.Vector3(...pcCurData.view, 1);
         forward.normalize();
         const right = new THREE.Vector3().crossVectors(up,forward).normalize();
         const top = new THREE.Vector3().crossVectors(forward,right);
         const ty = Math.tan(camera.fov*Math.PI/360);
-        const sx = .89*ty*camera.aspect, sy = .81*ty;
+        const sx = .92*ty*camera.aspect, sy = .82*ty;
         let l=0,r=0,b=0,t=0;
         const p = new THREE.Vector3(), coords = pcCurData.positions;
         for (let i=0; i<coords.length; i+=3) {
@@ -1466,7 +1522,7 @@
       }
 
 
-      async function buildSceneCloud(sc) {
+      async function buildSceneCloud(sc, requestId) {
         const key = sc.label;
         if (pcCache.has(key)) return pcCache.get(key);
         const [rgbIm, depIm, normIm] = await Promise.all([
@@ -1474,9 +1530,10 @@
           loadImg(sc.maps.depth.pred),
           loadImg(sc.maps.normals ? sc.maps.normals.pred : sc.rgb),
         ]);
-        // The library color key needs native resolution at the shelf edges.
-        const scale = Math.min(1, (sc.paletteDepth ? 672 : 512) / Math.max(rgbIm.naturalWidth,rgbIm.naturalHeight));
-        const W = Math.round(scale * rgbIm.naturalWidth), H = Math.round(scale * rgbIm.naturalHeight);
+        if (requestId !== pcReqId) return null;
+        // Decode the native depth grid before aligning the RGB texture.
+        // Downsampling a palette before decoding would mix different depths.
+        const W = depIm.naturalWidth, H = depIm.naturalHeight;
         const readPixels = (im) => {
           const c = document.createElement("canvas");
           c.width = W; c.height = H;
@@ -1488,7 +1545,7 @@
         const n = W * H, raw = new Float32Array(n), depth = new Float32Array(n);
         const f = H * .5 / Math.tan(28 * Math.PI / 180);
         for (let i = 0, j = 0; i < n; i++, j += 4)
-          raw[i] = sc.paletteDepth
+          raw[i] = sc.id === "cats" ? 14+228*dep[j]/255 : sc.paletteDepth
             ? 14+228*window.RobinGeometryRenderer.position(dep[j],dep[j+1],dep[j+2])/255
             : .299 * dep[j] + .587 * dep[j+1] + .114 * dep[j+2];
 
@@ -1497,27 +1554,45 @@
         const taps = [-W-1, -W, -W+1, -1, 1, W-1, W, W+1];
         // Palette decoding magnifies compression noise, especially at abrupt
         // color transitions. Filter only nearby samples on the same surface.
-        if (sc.paletteDepth) {
-          for (const step of [1, 2, 4]) {
-            depth.set(raw);
-            for (let y=step; y<H-step; y++) for (let x=step; x<W-step; x++) {
-              const i=y*W+x, r=raw[i];
-              let sum=2*r, weight=2;
-              for (const k of taps) {
-                const v=raw[i+k*step], wt=Math.max(0,1-Math.abs(r-v)/14);
-                sum+=wt*v;
-                weight+=wt;
-              }
-              depth[i]=sum/weight;
+        // The library shelves meet the crop in the compressed red end
+        // of the palette. Apply wider bilateral passes at that end only.
+        const shelf = sc.id === "library";
+        const steps = shelf ? [1, 2, 3, 4, 6, 8, 4, 2, 1] : sc.paletteDepth ? [1, 2, 3, 4, 2] : [1, 2];
+        for (const step of steps) {
+          depth.set(raw);
+          for (let y=1; y<H-1; y++) for (let x=1; x<W-1; x++) {
+            const i=y*W+x, r=raw[i];
+            // Shorten each axis independently at the image boundary.
+            const dx=Math.min(step,x,W-1-x), dy=Math.min(step,y,H-1-y)*W;
+            if (r<12 || (step>4 && r<=90)) continue;
+            const tolerance = shelf ? 15 + Math.max(0,Math.min(8,(r-90)*.1)) : 15;
+            let sum=2*r, weight=2;
+            for (let a=-dy; a<=dy; a+=dy) for (let b=-dx; b<=dx; b+=dx) {
+              if (!a && !b) continue;
+              const v=raw[i+a+b];
+              if (v<12) continue;
+              const wt=Math.max(0,1-((r-v)/tolerance)**2);
+              sum+=wt*v;
+              weight+=wt;
             }
-            raw.set(depth);
+            depth[i]=sum/weight;
           }
-          depth.fill(0);
+          raw.set(depth);
         }
+        depth.fill(0);
         for (let y = 1; y < H-1; y++) for (let x = 1; x < W-1; x++) {
           const i = y*W+x, center = raw[i];
           if (center < 12 || Math.abs(raw[i+1]-raw[i-1]) > 28 ||
               Math.abs(raw[i+W]-raw[i-W]) > 28) continue;
+          // Reject isolated patches of mixed palette colors along depth
+          // jumps. A real surface should extend over several pixels.
+          if (sc.paletteDepth && x>=3 && y>=3 && x<W-3 && y<H-3) {
+            let support=0;
+            for (const offset of taps) {
+              if (Math.abs(raw[i+3*offset]-center)<12 && ++support===3) break;
+            }
+            if (support<3) continue;
+          }
           let sum = center*2, weight = 2;
           for (const offset of taps) {
             const r = raw[i+offset];
@@ -1525,12 +1600,14 @@
             sum += wt*r;
             weight += wt;
           }
+          // A lone pixel between two surfaces has no reliable support.
+          if (weight < 4.2) continue;
           const rho = Math.max(.04,Math.min(1,(sum/weight-14)/228));
           depth[i] = 1 / (.24+.76*rho);
         }
         const positions = new Float32Array(n*3), slopes = new Float32Array(n*2);
         const colRgb = new Uint8Array(n*3), colNorm = new Uint8Array(n*3), colDepth = new Uint8Array(n*3);
-        const palette = window.RobinGeometryRenderer?.display;
+        const { display:palette, normalColor } = window.RobinGeometryRenderer || {};
         const slope = (i,step) => {
           const a = depth[i-step], b = depth[i+step], limit = 6*depth[i]/f;
           return a && b ? Math.max(-limit, Math.min(limit,(b-a)*.5)) : 0;
@@ -1548,18 +1625,24 @@
           minY = Math.min(minY,positions[j+1]);
           sumZ -= d;
           const index = Math.round(255*(1/d-.24)/.76);
-          const tint = .57 + .53*(rgb[k]*.22+rgb[k+1]*.7+rgb[k+2]*.08)/255;
-          const hue = palette?.[Math.round(35 + 220 * Math.pow(index/255,.73))];
+          const nx=norm[k]-127.5, ny=norm[k+1]-127.5, nz=norm[k+2]-127.5;
+          const length=Math.sqrt(nx*nx+ny*ny+nz*nz);
+          if (normalColor && length>30) normalColor(nx/length,ny/length,nz/length,colNorm,j);
+          else for (let c=0;c<3;c++) colNorm[j+c]=length>30 ? norm[k+c] : 128;
+          const luma = (rgb[k]*.22+rgb[k+1]*.70+rgb[k+2]*.08)/255;
+          const light = length>30 ? (.42*nx+.64*ny+.64*nz)/length : 0;
+          const tint = .67 + .38*luma + .13*light;
+          const hue = palette?.[Math.round(40 + 215 * Math.pow(index/255,.78))];
           for (let c = 0; c < 3; c++) {
             colRgb[j+c] = rgb[k+c];
-            colNorm[j+c] = norm[k+c];
             colDepth[j+c] = hue ? Math.min(255, hue[c]*tint) : index;
           }
           count++;
         }
         if (!count) throw new Error("Empty depth map");
         const data = {
-          nPts:count, paletteDepth:sc.paletteDepth, aspect:W/H, focal:f, floorY:minY-.045, centerZ:sumZ/count,
+          nPts:count, aspect:W/H, focal:f, floorY:minY-.045, centerZ:sumZ/count,
+          view: views[sc.id || sc.rgb.split("/").pop()] || [.13,.09],
           positions:positions.subarray(0,3*count), slopes:slopes.subarray(0,2*count),
           colRgb:colRgb.subarray(0,3*count), colNorm:colNorm.subarray(0,3*count),
           colDepth:colDepth.subarray(0,3*count)
@@ -1573,7 +1656,7 @@
         const myReq = ++pcReqId;
         if (pcSceneBadge) pcSceneBadge.textContent = `Lifting ${sc.label.split(" · ")[0]}…`;
         try {
-          const data = await buildSceneCloud(sc);
+          const data = await buildSceneCloud(sc, myReq);
           if (myReq !== pcReqId) return;
           pcCurData = data;
           ptGeo.dispose();
@@ -1588,6 +1671,7 @@
           if (resetView) resetCameraView();
           if (pcSceneBadge) pcSceneBadge.textContent = `${sc.label.split(" · ")[0]} · ${(data.nPts / 1000).toFixed(1)}k 3D pts`;
         } catch (err) {
+          if (myReq !== pcReqId) return;
           if (pcSceneBadge) pcSceneBadge.textContent = "3D preview unavailable";
         }
       }
@@ -1601,36 +1685,42 @@
         camera.updateProjectionMatrix();
         ptMat.uniforms.pixels.value = pcCanvas.height * .5 * camera.projectionMatrix.elements[5];
         if (Math.abs(previous-camera.aspect) > .01) resetCameraView();
+        requestRender();
       }
       resize3D();
       new ResizeObserver(resize3D).observe(pcStage);
 
-      let rafId = 0;
+      // With orbit paused, redraw only on input, damping or scene changes.
+      function requestRender() {
+        if (pcVisible && !rafId) rafId = requestAnimationFrame(animate3D);
+      }
+      controls.addEventListener("change", requestRender);
       function animate3D() {
-        if (!pcVisible) { rafId = 0; return; }
+        rafId = 0;
+        if (!pcVisible) return;
         // A single image has no back side. Rock through a limited arc while
         // preserving unrestricted manual orbit, zoom and pan.
         const now = performance.now();
         if (orbit && pcCurData) {
-          const next = orbitPhase + Math.min(75,now-lastFrame) * .00045;
-          const delta = .14*(Math.sin(next)-Math.sin(orbitPhase));
+          const next = orbitPhase + Math.min(75,now-lastFrame) * .00037;
+          const arc = Math.min(.115, .045 + .18*Math.abs(pcCurData.view[0]));
+          const delta = arc*(Math.sin(next)-Math.sin(orbitPhase));
           camera.position.sub(controls.target).applyAxisAngle(up,delta).add(controls.target);
           orbitPhase = next;
         }
         lastFrame = now;
         controls.update();
         renderer.render(scene, camera);
-        rafId = requestAnimationFrame(animate3D);
+        if (orbit && pcCurData) requestRender();
       }
       new IntersectionObserver((entries) => {
-        pcVisible = entries.some((e) => e.isIntersecting);
-        if (pcVisible && !rafId) {
+        pcVisible = entries[entries.length-1].isIntersecting;
+        if (pcVisible) {
           if (pendingScene) {
             set3DScene(pendingScene);
             pendingScene = null;
           }
           resize3D();
-          animate3D();
         }
       }, { threshold: 0.05 }).observe(pcStage);
 
@@ -1644,14 +1734,17 @@
       pcFrustumBtn?.addEventListener("click", () => {
         frustumGroup.visible = !frustumGroup.visible;
         pcFrustumBtn.classList.toggle("on", frustumGroup.visible);
+        requestRender();
       });
       pcOrbitBtn?.addEventListener("click", () => {
         orbit = !orbit;
         pcOrbitBtn.classList.toggle("on", orbit);
+        requestRender();
       });
       pcResetBtn?.addEventListener("click", resetCameraView);
       pcSizeSlider?.addEventListener("input", () => {
         ptMat.uniforms.gain.value = Number(pcSizeSlider.value) / 44;
+        requestRender();
       });
       controls.addEventListener("start", () => {
         orbit = false;
@@ -1662,12 +1755,52 @@
       // made above the viewer on small screens.
       pcViewer = { setScene(sc) {
         if (pcVisible) set3DScene(sc);
-        else pendingScene = sc;
+        else {
+          // A previously started decode may still finish off screen.
+          ++pcReqId;
+          pendingScene = sc;
+        }
       } };
     } catch (e) {
       if (pcSceneBadge) pcSceneBadge.textContent = "WebGL unavailable";
     }
   }
+
+  // Enlarge the same WebGL context, retaining its controls and scene.
+  const cloudCard = document.getElementById("pc3d-card");
+  const cloudExpand = cloudCard?.querySelector(".pc3d-expand");
+  if (cloudExpand) {
+    const viewer = document.createElement("dialog");
+    viewer.className = "pc3d-expanded";
+    viewer.setAttribute("aria-label", "Interactive 3D point cloud");
+    const slot = document.createElement("div");
+    function expanded(open) {
+      cloudExpand.setAttribute("aria-expanded", String(open));
+      cloudExpand.setAttribute("aria-label", open ? "Close expanded point cloud" : "Expand point cloud");
+    }
+    cloudExpand.addEventListener("click", () => {
+      if (viewer.open) return viewer.close();
+      slot.style.height = cloudCard.offsetHeight + "px";
+      cloudCard.replaceWith(slot);
+      document.body.append(viewer);
+      viewer.append(cloudCard);
+      expanded(true);
+      viewer.showModal();
+      cloudExpand.focus({preventScroll:true});
+    });
+    viewer.addEventListener("close", () => {
+      slot.replaceWith(cloudCard);
+      viewer.remove();
+      expanded(false);
+      cloudExpand.focus({preventScroll:true});
+    });
+    viewer.addEventListener("click", e => {
+      if (e.target === viewer) viewer.close();
+    });
+  }
+  geoGallery?.querySelector(".geo-to-cloud")?.addEventListener("click", () => {
+    if (geoSceneIdx !== 0) selectGeometry(geoIndex);
+  });
 
   function renderGeo(sync3D = true) {
     const sc = GEO_SCENES[geoSceneIdx];
@@ -1683,9 +1816,28 @@
     const left = m.ref ? geoLeftMode : "rgb";
     geoLeftChips.querySelectorAll(".chip").forEach((b) => b.classList.toggle("on", b.dataset.left === left));
     geoLeftImg.src = left === "rgb" ? sc.rgb : m.ref;
+    comparison.classList.toggle("separate-views", !!sc.split);
     geoRightImg.src = m.pred;
-    geoLeftLab.textContent = left === "rgb" ? "Input RGB" : `Ref / Sensor ${m.name}`;
+    geoLeftLab.textContent = left === "rgb" ? "Input RGB" : "Ref / Sensor";
     geoRightLab.textContent = `Robin-World · ${m.name}`;
+    geoRightCanvas.hidden = true;
+    geoRightImg.hidden = false;
+    renderer?.unbind(geoRightCanvas);
+    // Always compare a sensor reference against the unmodified prediction.
+    if (renderer && geoStyle !== "original" && geoMod !== "field" && left === "rgb") {
+      const item = sc.id ? examples[geoIndex] : {
+        id: sc.label, title: sc.label, grayscale: true,
+        depth: sc.maps.depth.pred, normals: sc.maps.normals.pred
+      };
+      const label = renderLabels[geoMod];
+      renderer.bind(geoRightCanvas, item, geoMod === "depth" ? "depth" : "orientation", {
+        onLight() {
+          geoRightCanvas.hidden = false;
+          geoRightImg.hidden = true;
+          geoRightLab.textContent = "Robin-World · " + label;
+        }
+      });
+    }
     geoNote.textContent = sc.note;
     if (sync3D && pcViewer) pcViewer.setScene(sc);
   }
@@ -3029,7 +3181,7 @@
       examples, feedback: FB_CASES, questions: SR_VIEWS, videos: explorerList,
       openDemo({ face, index, video, set, mode, time }) {
         if (face === "cam") setFb(index);
-        if (face === "geo") showGeometryExample(index, mode);
+        if (face === "geo") selectGeometry(index, mode);
         if (face === "qa") renderSrChat(set, index);
         if (face === "sim") {
           selectExplorer(video, false);

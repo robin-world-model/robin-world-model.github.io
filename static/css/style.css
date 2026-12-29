@@ -318,7 +318,7 @@ figcaption b { color: var(--ink); }
 #geo-gallery [data-view] { cursor: zoom-in; align-self: start; }
 #geo-gallery [data-view]:is(:hover,.from-showcase) { color: var(--p2); }
 .geo-gallery-views :is(img,canvas) {
-  width: 100%; aspect-ratio: 7 / 4; object-fit: contain;
+  display: block; width: 100%; aspect-ratio: var(--geo-aspect, 7 / 4); object-fit: contain;
   background: var(--paper-tint); border-radius: 7px;
 }
 .geo-gallery-views button:is(:hover,.from-showcase) :is(img,canvas) { outline: 2px solid var(--p2); outline-offset: 1px; }
@@ -360,10 +360,65 @@ figcaption b { color: var(--ink); }
   .geo-gallery-count { margin: 0 0 0 auto; }
 }
 
+#geo-cmp [hidden] { display: none; }
+#geo-right-canvas {
+  display: block; pointer-events: none; width: 100%; height: 100%; object-fit: contain;
+}
+#geo-cmp.separate-views {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  pointer-events: none; background: transparent; border: none; aspect-ratio: auto !important;
+  padding-top: 35px;
+}
+#geo-cmp.separate-views .top { position: static; clip-path: none; }
+#geo-cmp.separate-views :is(.bar, .knob, .hint) { display: none; }
+#geo-cmp.separate-views .lab { top: 0; }
+#geo-cmp.separate-views :is(img, canvas) { border-radius: 7px; }
+#geo-gallery .geo-normal-legend { display: inline-flex; align-items: center; gap: 8px; }
+#geo-normal-key { width: 25px; height: 25px; border-radius: 50%; flex-shrink: 0; }
+.geo-to-cloud {
+  margin-left: auto; color: var(--p2); font-size: 13px; font-weight: 600;
+  display: inline-flex; gap: 6px; align-items: center; white-space: nowrap;
+}
+.geo-to-cloud span { font-size: 16px; line-height: 1; }
+@media (max-width: 845px) {
+  #geo-gallery .geo-normal-legend { order: 3; width: 100%; }
+}
+@media (max-width: 520px) {
+  #geo-cmp.separate-views { grid-template-columns: 1fr; padding-top: 0; }
+  #geo-cmp.separate-views .lab.l { top: 6px; }
+  #geo-cmp.separate-views .lab.r { top: calc(50% + 9px); left: 11px; right: auto; }
+  #geo-gallery .geo-display button { padding-inline: 5px; flex: 1 1 auto; }
+  #geo-gallery-scenes { grid-template-columns: repeat(9,minmax(0,1fr)); gap: 7px; }
+  #geo-gallery-scenes img { min-height: 0; aspect-ratio: 2/3; }
+}
+#pc3d-card { scroll-margin-top: 84px; min-width: 0; }
+#pc3d-card h3 { flex: 1; min-width: 0; }
+.pc3d-expand {
+  display: grid; place-items: center; width: 32px; height: 32px;
+  color: var(--ink-soft); border-radius: 8px; cursor: pointer;
+  background: var(--paper-tint); border: 1px solid var(--line-strong);
+}
+.pc3d-expand:hover { background: var(--p2-bg); color: var(--p2); }
+.pc3d-expand[aria-expanded=true] svg { display: none; }
+.pc3d-expand[aria-expanded=true]::after { content: "×"; font: 26px/1 var(--sans); }
+.pc3d-expanded {
+  box-sizing: border-box; width: min(96vw,1600px); max-width: none;
+  height: 93vh; height: 93dvh; max-height: none; padding: 0; border: 0;
+  background: white; color: var(--ink); border-radius: 16px;
+}
+.pc3d-expanded::backdrop { background: #07141fcc; }
+body:has(.pc3d-expanded[open]) { overflow: hidden; }
+.pc3d-expanded #pc3d-card { display: flex; flex-direction: column; height: 100%; }
+.pc3d-expanded #pc3d-stage { min-height: 120px; }
+@media (max-height: 480px) {
+  .pc3d-expanded #pc3d-card { padding: 6px 12px; }
+  .pc3d-expanded #pc3d-card .small { display: none; }
+}
+
 /* Interactive Three.js 3D Point Cloud Viewer */
 .pc3d-stage {
   position: relative; flex: 1; min-height: 360px; border-radius: 10px; overflow: hidden;
-  background: radial-gradient(ellipse at 59% 52%, #174565, #0a213e 58%, #050f20);
+  background: radial-gradient(ellipse at 50% 55%, #183b52, #0a2137 61%, #061322);
   border: 1px solid var(--line); cursor: grab; user-select: none; touch-action: none;
 }
 .pc3d-stage:active { cursor: grabbing; }
@@ -385,6 +440,8 @@ figcaption b { color: var(--ink); }
 @media (max-width: 415px) {
   .pc3d-badge.br { display:none; }
   #geo-cmp .lab { font-size: 10px; padding: 5px; }
+  #geo-cmp .lab.l { left: 5px; }
+  #geo-cmp .lab.r { right: 5px; }
 }
 .pc3d-size-pill input[type="range"] {
   width: 66px; height: 4px; accent-color: #7deedc; cursor: pointer; margin: 0;

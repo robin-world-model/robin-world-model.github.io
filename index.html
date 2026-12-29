@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=film-2">
+<link rel="stylesheet" href="static/css/style.css?v=geometry-6">
 <link rel="stylesheet" href="static/css/showcase.css?v=geo-4">
 </head>
 <body>
@@ -610,7 +610,8 @@
         <h3 id="geo-gallery-title" aria-live="polite"></h3>
         <span class="geo-gallery-count" id="geo-gallery-count"></span>
         <div class="geo-display" role="group" aria-label="Geometry display">
-          <button type="button" data-style="rendered">Rendered</button>
+          <button type="button" data-style="rendered">Enhanced</button>
+          <button type="button" data-style="relight">Relight</button>
           <button type="button" data-style="original">Original maps</button>
         </div>
       </div>
@@ -621,7 +622,8 @@
       </div>
       <div class="geo-guide">
         <span class="geo-depth-key">Far <i></i> Near</span>
-        <span class="geo-explanation"></span>
+        <span class="geo-normal-legend"><canvas id="geo-normal-key" hidden aria-hidden="true"></canvas><span class="geo-explanation"></span></span>
+        <a class="geo-to-cloud" href="#pc3d-card">View in 3D <span aria-hidden="true">↓</span></a>
       </div>
       <div id="geo-gallery-scenes" role="group" aria-label="Select a geometry example"></div>
     </div>
@@ -647,7 +649,7 @@
         </div>
         <div class="cmp" id="geo-cmp">
           <img id="geo-left-img" src="static/img/geometry/library-rgb.jpg" alt="Input or reference" draggable="false">
-          <div class="top"><img id="geo-right-img" src="static/img/geometry/library-depth.jpg" alt="Robin-World prediction" draggable="false"></div>
+          <div class="top"><img id="geo-right-img" src="static/img/geometry/library-depth.jpg" alt="Robin-World prediction" draggable="false"><canvas id="geo-right-canvas" hidden></canvas></div>
           <div class="bar"></div>
           <div class="knob" role="slider" tabindex="0" aria-label="Compare geometry input and prediction" aria-valuemin="2" aria-valuemax="98" aria-valuenow="52">↔</div>
           <span class="lab l" id="geo-left-lab">Input RGB</span>
@@ -659,8 +661,10 @@
 
       <div class="card pad" id="pc3d-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-          <h3 style="margin:0;white-space:nowrap">Interactive 3D Point Clouds</h3>
-          <span class="auto-pill" id="pc3d-hint"><span class="adot"></span>Drag · Scroll · Right-Pan</span>
+          <h3 style="margin:0">Interactive 3D Point Clouds</h3>
+          <button type="button" class="pc3d-expand" aria-label="Expand point cloud" aria-expanded="false">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg>
+          </button>
         </div>
         <div class="chiprow" style="margin-top:8px">
           <span class="lbl">Color</span>
@@ -682,9 +686,9 @@
             <span>Pts</span>
             <input id="pc3d-size" type="range" min="22" max="76" value="44" aria-label="Point size">
           </div>
-          <span class="pc3d-badge br">Uncalibrated 3D lift</span>
+          <span class="pc3d-badge br">Drag to orbit · Scroll to zoom</span>
         </div>
-        <p class="small muted" style="margin:10px 0 0">Depth colors run from blue (far) to cream (near), with texture from the input image.</p>
+        <p class="small muted" style="margin:10px 0 0">Illustrative lift from relative depth with an assumed field of view. Distances are not metric.</p>
       </div>
     </div>
   </div>
@@ -1051,8 +1055,8 @@
 <script src="static/js/robin-orbit.js?v=orbit-3"></script>
 <script src="static/js/tetrahedron.js?v=orbit-2"></script>
 <script src="static/js/geometry-examples.js?v=tetra-3"></script>
-<script src="static/js/geometry-renderer.js?v=geo-5"></script>
+<script src="static/js/geometry-renderer.js?v=geometry-6"></script>
 <script src="static/js/showcase.js?v=geo-5"></script>
-<script src="static/js/main.js?v=film-2"></script>
+<script src="static/js/main.js?v=geometry-6"></script>
 </body>
 </html>

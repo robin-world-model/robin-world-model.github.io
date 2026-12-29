@@ -8,7 +8,7 @@ window.RobinGeometryRenderer = (() => {
     // Samples along the color key of the archived inverse-depth figures.
     source: "30123b 382768 4146ab 4667dd 4387fc 36a8f9 23c4e3 18dcc4 2af19b 5afc6f 90fe48 bcf432 dddf37 f4c63a fda631 fc7e21 ed580e d93706 bd2102 9d0e01 7a0403",
     // An ordered lightness ramp for easier visual comparison of near and far.
-    display: "191742 302979 364bb9 1978d2 08a2d9 0dc5cc 67e0c5 bceec1 ffeec1 fffbea"
+    display: "201943 303283 334fbc 236fd1 0e94d0 08b6c4 2fc5b5 77d1ac c3d794 f7d581 ffe4a0 fff3d2"
   };
   function ramp(key) {
     const stops=ramps[key].split(" ").map(c=>c.match(/../g).map(s=>parseInt(s,16)));
@@ -34,6 +34,33 @@ window.RobinGeometryRenderer = (() => {
       if(d<best){best=d;index=i;}
     }
     return colorIndex[key]=index;
+  }
+
+  // Encode unit camera-space normals with continuous, direction-dependent
+  // hues. A neutral gray is reserved for sites with no recorded normal.
+  function normalColor(x,y,z,out,i) {
+    if (!x && !y && !z) {
+      out[i]=out[i+1]=out[i+2]=128;
+      return;
+    }
+    // Left/right are cool/warm, the up axis is mint and +Z is violet.
+    // Each row's length fits its channel, even for grazing angles.
+    out[i]   = Math.round(152 + 92*x - 33*y + 9*z);
+    out[i+1] = Math.round(136 - 14*x + 106*y + 19*z);
+    out[i+2] = Math.round(157 - 43*x + 35*y + 77*z);
+  }
+
+  function normalKey(canvas) {
+    const size=64, ctx=canvas.getContext("2d");
+    canvas.width=canvas.height=size;
+    const img=ctx.createImageData(size,size);
+    for(let row=0,i=0;row<size;row++) for(let col=0;col<size;col++,i+=4) {
+      const x=(col+.5)*2/size-1, y=1-(row+.5)*2/size, z2=1-x*x-y*y;
+      if(z2<0)continue;
+      normalColor(x,y,Math.sqrt(z2),img.data,i);
+      img.data[i+3]=255;
+    }
+    ctx.putImageData(img,0,0);
   }
 
   async function read(src) {
@@ -63,11 +90,43 @@ window.RobinGeometryRenderer = (() => {
         d+=wt*src[k+3];count+=wt;
         if(!valid || !wt)continue;
         const dot=nx*src[k]+ny*src[k+1]+nz*src[k+2];
-        const wn=wt*Math.max(0,1-(1-dot)*(step===1?1.7:5));
+        if(!src[k]&&!src[k+1]&&!src[k+2])continue;
+        const wn=wt*Math.max(0,1-(1-dot)*(step===1?1.35:3.8));
         r+=wn*src[k];g+=wn*src[k+1];b+=wn*src[k+2];
       }
       const inv=valid?1/Math.sqrt(r*r+g*g+b*b):0;
       dst[i]=r*inv;dst[i+1]=g*inv;dst[i+2]=b*inv;dst[i+3]=d/count;
+    }
+  }
+
+  // Anti-alias one-pixel quantization artifacts in the display alone.
+  // Limit smoothing to neighboring samples with similar relative depth,
+  // and leave missing normals untouched.
+  function finishMaps(key, orientation, vectors) {
+    const {width:w,height:h}=key, step=w*4;
+    const depth=key.data, normals=orientation.data;
+    const a=depth.slice(), b=normals.slice();
+    for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
+      const i=(y*w+x)*4;
+      if(!vectors[i]&&!vectors[i+1]&&!vectors[i+2])continue;
+      const d=vectors[i+3];
+      let weight=0, r=0,g=0,bl=0,u=0,v=0,z=0;
+      for(let dy=-step;dy<=step;dy+=step)for(let dx=-4;dx<=4;dx+=4){
+        const j=i+dy+dx;
+        if(i===j || (!vectors[j]&&!vectors[j+1]&&!vectors[j+2]))continue;
+        const k=(dy && dx ? .5 : 1)*Math.max(0,1-10*Math.abs(vectors[j+3]-d));
+        weight+=k;
+        r+=k*a[j];g+=k*a[j+1];bl+=k*a[j+2];
+        u+=k*b[j];v+=k*b[j+1];z+=k*b[j+2];
+      }
+      if(weight<1)continue;
+      const inv=1/(weight+6);
+      depth[i]=(6*a[i]+r)*inv;
+      depth[i+1]=(6*a[i+1]+g)*inv;
+      depth[i+2]=(6*a[i+2]+bl)*inv;
+      normals[i]=(6*b[i]+u)*inv;
+      normals[i+1]=(6*b[i+1]+v)*inv;
+      normals[i+2]=(6*b[i+2]+z)*inv;
     }
   }
 
@@ -79,7 +138,7 @@ window.RobinGeometryRenderer = (() => {
     const {width:w,height:h}=depth;
     if(normal.width!==w || normal.height!==h) throw new Error("Map dimensions differ");
     const n=w*h, vectors=new Float32Array(n*4), temp=new Float32Array(n*4);
-    const rgb=depth.data,map=normal.data,grey=item.id==="cats";
+    const rgb=depth.data,map=normal.data,grey=item.grayscale || item.id==="cats";
     const albedo=input?.width===w && input.height===h?input.data:null;
     for(let j=0;j<n*4;j+=4){
       const r=map[j]-127.5,g=map[j+1]-127.5,b=map[j+2]-127.5;
@@ -94,7 +153,7 @@ window.RobinGeometryRenderer = (() => {
     const key=new ImageData(w,h),orientation=new ImageData(w,h);
     const colors=orientation.data, radii=[2,7,20], offsets=new Int32Array(4);
     // Keep normal directions separate from texture. Use neighboring depths
-    // to approximate soft contact shadows only for the relit illustration.
+    // to approximate contact shadows in the shaded views.
     for(let y=0,j=0;y<h;y++) for(let x=0;x<w;x++,j+=4){
       const rho=vectors[j+3],nx=vectors[j],ny=vectors[j+1],nz=vectors[j+2];
       const color=display[Math.round(clamp(rho)*255)];
@@ -106,10 +165,7 @@ window.RobinGeometryRenderer = (() => {
         // Do not invent a surface where the figure has no normal.
         temp[j+3]=-1-lightness;continue;
       }
-      // A less saturated orientation view; invalid pixels stay neutral gray.
-      colors[j]=135+110*nx+10*ny;
-      colors[j+1]=140+105*ny-14*nx;
-      colors[j+2]=154+95*nz+12*ny-15*nx;
+      normalColor(nx,ny,nz,colors,j);
       let occlusion=0, corners=0, variation=0;
       for(const radius of radii){
         offsets[0]=-4*Math.min(x,radius);
@@ -124,11 +180,21 @@ window.RobinGeometryRenderer = (() => {
           if(radius===2) variation+=clamp(1-dot);
         }
       }
+      // Shading for the rendered gallery only. Use local geometry for
+      // relief without projecting RGB texture onto the predicted maps.
+      const ambient=1-.033*occlusion-.028*corners;
+      const keyLight=.955+.118*ny+.043*nx+.054*nz;
+      const value=Math.max(.63,ambient*keyLight);
+      for(let c=0;c<3;c++) {
+        key.data[j+c]=color[c]*value;
+        colors[j+c]*=Math.max(.72,ambient)*(.885+.095*rho+.068*ny+.065*nz);
+      }
       // Reduce harsh specular transitions in areas of rapid normal variation.
       const diffuse=1-.15*variation;
       temp[j]=nx*diffuse;temp[j+1]=ny*diffuse;temp[j+2]=nz*diffuse;
       temp[j+3]=(1-.043*occlusion)*(.98+.13*rho)*(1-.031*corners)*(.61+.71*lightness);
     }
+    finishMaps(key,orientation,vectors);
     return {w,h,key,orientation,vectors:temp};
   }
   function dataFor(item) {
@@ -180,6 +246,21 @@ window.RobinGeometryRenderer = (() => {
       }
     }
   }
+  // Leave the page header and its video free to load first. The comparison
+  // canvas starts hidden, so observe its container rather than the canvas.
+  function whenNear(canvas,item,signal) {
+    const panel=canvas.closest("#geo-gallery, #geo-cmp");
+    if (!panel || !window.IntersectionObserver) return dataFor(item);
+    return new Promise(resolve=>{
+      const observer=new IntersectionObserver(entries=>{
+        if (!entries.some(e=>e.isIntersecting) || signal.aborted) return;
+        observer.disconnect();
+        resolve(dataFor(item));
+      }, {rootMargin:"820px 0px"});
+      observer.observe(panel);
+      signal.addEventListener("abort",()=>observer.disconnect(),{once:true});
+    });
+  }
   function unbind(canvas) {
     bindings.get(canvas)?.abort();
     bindings.delete(canvas);
@@ -190,7 +271,7 @@ window.RobinGeometryRenderer = (() => {
     bindings.set(canvas,controller);
     canvas.dataset.state="loading";
     canvas.setAttribute("aria-label",item.title+(kind==="depth"?" · Relative depth":kind==="orientation"?" · Surface orientations":" · Relit surface"));
-    dataFor(item).then(data=>{
+    whenNear(canvas,item,signal).then(data=>{
       if(signal.aborted||!canvas.isConnected)return;
       canvas.width=data.w;canvas.height=data.h;
       const ctx=canvas.getContext("2d");
@@ -236,5 +317,5 @@ window.RobinGeometryRenderer = (() => {
     });
     return ()=>controller.abort();
   }
-  return {bind,unbind,gradient,display,position};
+  return {bind,unbind,gradient,display,position,normalColor,normalKey};
 })();
