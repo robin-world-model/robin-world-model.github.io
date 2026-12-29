@@ -205,6 +205,82 @@ window.RobinGeometryRenderer = (() => {
     }
   }
 
+  // Keep the published normals as the only source of pixels. Tighten
+  // existing transitions for display without changing the lighting vectors.
+  function detailView(image, id) {
+    const profile=profiles[id];
+    const {width:w,height:h,data:src}=image, row=w*4;
+    const out=new ImageData(2*w,2*h), dst=out.data;
+    const line=new Uint8ClampedArray(w*h*8);
+    const sharp=src.slice();
+    // Avoid amplifying isolated JPEG speckles, flat fields and missing
+    // normals. Limit the boost to the existing local color envelope.
+    // Only the relative contrast of matching edges informed these scalar
+    // gains. No generated color samples or contours enter the renderer.
+    const gainByScene={library:.78,racer:.79,dining:.75,train:.64,terrace:.82};
+    const amount=(gainByScene[id] || .77)-.37*profile.soft;
+    for(let y=2;y<h-2;y++)for(let x=2;x<w-2;x++){
+      const i=(w*y+x)*4;
+      if(src[i]===128&&src[i+1]===128&&src[i+2]===128)continue;
+      let contrast=0, edge=0, u=0, v=0;
+      for(let c=i;c<i+3;c++){
+        const dx=src[c+4]-src[c-4],dy=src[c+row]-src[c-row];
+        const energy=dx*dx+dy*dy;
+        contrast+=energy;
+        if(energy>edge){
+          edge=energy;
+          u=2*dx+src[c+8]-src[c-8];v=2*dy+src[c+2*row]-src[c-2*row];
+        }
+      }
+      const gain=amount*contrast/(contrast+384);
+      if(gain<.04)continue;
+      // Smooth a short distance along the edge before adding contrast
+      // across it. This limits the visibility of stair steps on thin rods.
+      const vertical=Math.abs(u)>Math.abs(v);
+      const step=vertical?row:4;
+      const slope=Math.min(Math.abs(u),Math.abs(v))/Math.max(1,Math.abs(u),Math.abs(v));
+      const offset=(u*v>0?-1:1)*(vertical?4:row);
+      const along=.42*contrast/(contrast+750);
+      for(let c=i;c<i+3;c++){
+        const l=src[c-8],r=src[c+8],t=src[c-row*2],b=src[c+row*2];
+        const here=src[c];
+        const axis=src[c-step]+src[c+step];
+        const diagonal=src[c-step-offset]+src[c+step+offset];
+        const tangent=.5*(axis+slope*(diagonal-axis));
+        const center=here+clamp((tangent-here)*along,-13,13);
+        const detail=(center-.25*(l+r+t+b))*gain;
+        sharp[c]=clamp(center+clamp(detail,-15,15),
+          Math.min(l,r,t,b,here),Math.max(l,r,t,b,here));
+      }
+    }
+    // Clamped cubic interpolation. At quarter-pixel offsets the two
+    // weights for samples outside the central pair are -9/128 and -3/128.
+    function doubleAxis(from,to,lines,length,inRow,outRow,stride) {
+      for(let n=0;n<lines;n++){
+        let i=n*inRow,j=n*outRow;
+        const last=i+(length-1)*stride;
+        for(let c=0;c<4;c++){
+          to[j+c]=from[i+c];to[j+(2*length-1)*stride+c]=from[last+c];
+        }
+        j+=stride;
+        for(let k=0;k<length-1;k++,i+=stride,j+=stride*2) {
+          const left=k===0?i:i-stride, next=i+stride;
+          const right=k>=length-2?next:next+stride;
+          for(let c=0;c<3;c++){
+            const a=from[left+c],b=from[i+c],d=from[next+c],e=from[right+c];
+            const low=Math.min(b,d),high=Math.max(b,d);
+            to[j+c]=clamp((111*b+29*d-9*a-3*e)/128,low,high);
+            to[j+stride+c]=clamp((29*b+111*d-3*a-9*e)/128,low,high);
+          }
+          to[j+3]=to[j+stride+3]=255;
+        }
+      }
+    }
+    doubleAxis(sharp,line,h,w,row,row*2,4);
+    doubleAxis(line,dst,2*w,h,4,4,row*2);
+    return out;
+  }
+
   // Only aligned inputs without annotations can contribute texture to relighting.
   const textured=new Set(["library","terrace","camcorder","courtyard","cats"]);
   async function prepare(item, paper) {
@@ -380,9 +456,13 @@ window.RobinGeometryRenderer = (() => {
     canvas.setAttribute("aria-label",item.title+(kind==="depth"?" · Relative depth":kind==="orientation"?" · Surface orientations":" · Relit surface"));
     whenNear(canvas,item,signal).then(data=>{
       if(signal.aborted||!canvas.isConnected)return;
-      canvas.width=data.w;canvas.height=data.h;
+      if(kind==="orientation" && profiles[item.id] && !data.detail){
+        data.detail=detailView(data.orientation,item.id);
+      }
+      const fixed=kind==="depth"?data.key:kind==="orientation"?(data.detail || data.orientation):null;
+      canvas.width=fixed?.width || data.w;
+      canvas.height=fixed?.height || data.h;
       const ctx=canvas.getContext("2d");
-      const fixed=kind==="depth"?data.key:kind==="orientation"?data.orientation:null;
       const output=fixed || ctx.createImageData(data.w,data.h);
       let [x,y]=data.light, frame=0;
       function paint(){
