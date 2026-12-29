@@ -18,22 +18,78 @@ window.RobinGeometryRenderer = (() => {
     });
   }
   function gradient(item, rendered) {
-    const colors=rendered?ramps.display:item.id==="cats"?"000000 ffffff":ramps.source;
+    const colors=rendered ? ramps.display : item.id==="cats" ? "000000 ffffff" : ramps.source;
     return "linear-gradient(to right, #"+colors.split(" ").join(", #")+")";
   }
   const source=ramp("source"), display=ramp("display");
-  // Lookup palette position rather than luminance, which reverses in a rainbow.
-  const colorIndex=new Int16Array(32768).fill(-1);
+  // Display parameters only. A power curve redistributes the colors along
+  // relative depth without changing the order of samples or the 3D lift.
+  // Use smaller footprints for thin structures and softer light for foliage.
+  const profiles = {
+    library:   { gamma: .86,  steps: [1,2,4,2],   edge: .044, soft: .30, light: [-.60,.48] },
+    racer:     { gamma: .76,  steps: [1,2,3,1],   edge: .052, soft: .38, light: [ .55,.57] },
+    courtyard: { gamma: .73,  steps: [1,1,2,3,1], edge: .069, soft: .85, light: [-.41,.63] },
+    dining:    { gamma: .88,  steps: [1,2,4,3,1], edge: .046, soft: .47, light: [ .64,.32] },
+    terrace:   { gamma: .93,  steps: [1,2,3,1],   edge: .038, soft: .38, light: [-.34,.69] },
+    train:     { gamma: .82,  steps: [1,1,2,1],   edge: .032, soft: .44, light: [ .32,-.37] },
+    desk:      { gamma: 1.04, steps: [1,2,1],     edge: .036, soft: .33, light: [-.40,.35] },
+    camcorder: { gamma: 1.38, steps: [1,2,3,2,1], edge: .058, soft: .53, light: [ .66,.23] },
+    cats:      { gamma: 1.06, steps: [1,2,3,1],   edge: .042, soft: .40, light: [-.63,.18] }
+  };
+  const standard={gamma:1,steps:[1,2,4],edge:.049,soft:.32,light:[-.72,.68]};
+  // The two-cat figure uses only the middle of the grayscale range.
+  // A smooth S curve keeps detail in both tails without a hard cutoff.
+  function distanceColor(rho, profile) {
+    const v=profile===profiles.cats ? rho*rho*(3-2*rho) : rho;
+    return display[Math.round(255*Math.pow(clamp(v),profile.gamma))];
+  }
+
+  // Seed each color cell with a nearby segment, then project the actual
+  // 8-bit color onto the polyline. Avoid visible 5-bit bands on flat planes.
+  const segments=ramps.source.split(" ").map(c=>c.match(/../g).map(s=>parseInt(s,16)));
+  const seeds=new Int16Array(32768).fill(-1);
   function position(r,g,b) {
     const key=(r>>3)*1024+(g>>3)*32+(b>>3);
-    if(colorIndex[key]>=0) return colorIndex[key];
-    r=(r&248)+4;g=(g&248)+4;b=(b&248)+4;
-    let best=Infinity, index=0;
-    for(let i=0;i<256;i++){
-      const c=source[i], d=(c[0]-r)**2+(c[1]-g)**2+(c[2]-b)**2;
-      if(d<best){best=d;index=i;}
+    let seed=seeds[key], best=Infinity, index=0;
+    if(seed<0){
+      const R=(r&248)+4,G=(g&248)+4,B=(b&248)+4;
+      for(let i=0;i<segments.length;i++){
+        const v=segments[i], d=(R-v[0])**2+(G-v[1])**2+(B-v[2])**2;
+        if(d<best){best=d;seed=i;}
+      }
+      seeds[key]=seed;
     }
-    return colorIndex[key]=index;
+    best=Infinity;
+    const last=Math.min(seed+1,segments.length-2);
+    for(let i=Math.max(0,seed-2);i<=last;i++){
+      const u=segments[i],v=segments[i+1];
+      const a=v[0]-u[0], h=v[1]-u[1], c=v[2]-u[2];
+      const dr=r-u[0],dg=g-u[1],db=b-u[2];
+      const t=clamp((a*dr+h*dg+c*db)/(a*a+h*h+c*c));
+      const error=(dr-t*a)**2+(dg-t*h)**2+(db-t*c)**2;
+      if(error<best){best=error;index=i+t;}
+    }
+    return index*255/(segments.length-1);
+  }
+
+  // Remove isolated compression colors at depth edges only when opposing
+  // samples agree. A one-pixel strap supported along its axis is retained.
+  function cleanFringes(src,w,h){
+    const copy=src.slice(), row=w*4;
+    const axes=[4,row,row-4,row+4];
+    for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
+      const i=(y*w+x)*4+3, center=copy[i];
+      let supported=false, matches=0, total=0;
+      for(let j=0;j<4;j++){
+        const a=copy[i-axes[j]], b=copy[i+axes[j]];
+        if(Math.abs(a-center)<.048 || Math.abs(b-center)<.048){supported=true;break;}
+        if(Math.abs(a-b)<.026){
+          const mean=.5*(a+b);
+          if(!matches || Math.abs(mean-total/matches)<.05){matches++;total+=mean;}
+        }
+      }
+      if(!supported && matches>=3)src[i]=total/matches;
+    }
   }
 
   // Encode unit camera-space normals with continuous, direction-dependent
@@ -76,7 +132,8 @@ window.RobinGeometryRenderer = (() => {
 
   // Smooth the display buffers along surfaces, never across a large change
   // in depth or normal. The fourth channel is inverse-depth palette position.
-  function filter(src,dst,w,h,step,vertical){
+  function filter(src,dst,w,h,step,vertical,profile){
+    const angle=step===1 ? 1.45-profile.soft : 4.6-2*profile.soft;
     const stride=step*(vertical?w:1)*4, limit=(vertical?h:w)-step;
     for(let y=0,i=0;y<h;y++) for(let x=0;x<w;x++,i+=4){
       const a=vertical?y:x;
@@ -86,12 +143,12 @@ window.RobinGeometryRenderer = (() => {
       for(let dir=-1;dir<=1;dir+=2){
         if(dir<0?a<step:a>=limit)continue;
         const k=i+dir*stride, delta=src[k+3]-rho;
-        const wt=Math.max(0,1-420*delta*delta);
+        const wt=Math.max(0,1-(delta/profile.edge)**2);
         d+=wt*src[k+3];count+=wt;
         if(!valid || !wt)continue;
         const dot=nx*src[k]+ny*src[k+1]+nz*src[k+2];
         if(!src[k]&&!src[k+1]&&!src[k+2])continue;
-        const wn=wt*Math.max(0,1-(1-dot)*(step===1?1.35:3.8));
+        const wn=wt*Math.max(0,1-(1-dot)*angle);
         r+=wn*src[k];g+=wn*src[k+1];b+=wn*src[k+2];
       }
       const inv=valid?1/Math.sqrt(r*r+g*g+b*b):0;
@@ -102,53 +159,87 @@ window.RobinGeometryRenderer = (() => {
   // Anti-alias one-pixel quantization artifacts in the display alone.
   // Limit smoothing to neighboring samples with similar relative depth,
   // and leave missing normals untouched.
-  function finishMaps(key, orientation, vectors) {
+  function finishMaps(key, orientation, vectors, profile, lighting) {
     const {width:w,height:h}=key, step=w*4;
     const depth=key.data, normals=orientation.data;
     const a=depth.slice(), b=normals.slice();
+    const center=5.2-4.6*profile.soft;
+    // Pre-filter lighting once per scene, keeping the interactive pass cheap.
+    const light=lighting && lighting.slice();
     for(let y=1;y<h-1;y++) for(let x=1;x<w-1;x++){
       const i=(y*w+x)*4;
-      if(!vectors[i]&&!vectors[i+1]&&!vectors[i+2])continue;
+      const missing=!vectors[i]&&!vectors[i+1]&&!vectors[i+2];
       const d=vectors[i+3];
-      let weight=0, r=0,g=0,bl=0,u=0,v=0,z=0;
+      let weight=0, valid=0, r=0,g=0,bl=0,u=0,v=0,z=0;
+      let lx=0,ly=0,lz=0,gain=0;
       for(let dy=-step;dy<=step;dy+=step)for(let dx=-4;dx<=4;dx+=4){
         const j=i+dy+dx;
-        if(i===j || (!vectors[j]&&!vectors[j+1]&&!vectors[j+2]))continue;
-        const k=(dy && dx ? .5 : 1)*Math.max(0,1-10*Math.abs(vectors[j+3]-d));
+        if(i===j)continue;
+        const k=(dy && dx ? .5 : 1)*(.26+.74*Math.max(0,1-10*Math.abs(vectors[j+3]-d)));
         weight+=k;
         r+=k*a[j];g+=k*a[j+1];bl+=k*a[j+2];
+        if(missing || (!vectors[j]&&!vectors[j+1]&&!vectors[j+2]))continue;
+        valid+=k;
         u+=k*b[j];v+=k*b[j+1];z+=k*b[j+2];
+        if(light){
+          lx+=k*light[j];ly+=k*light[j+1];lz+=k*light[j+2];
+          gain+=k*light[j+3];
+        }
       }
       if(weight<1)continue;
-      const inv=1/(weight+6);
-      depth[i]=(6*a[i]+r)*inv;
-      depth[i+1]=(6*a[i+1]+g)*inv;
-      depth[i+2]=(6*a[i+2]+bl)*inv;
-      normals[i]=(6*b[i]+u)*inv;
-      normals[i+1]=(6*b[i+1]+v)*inv;
-      normals[i+2]=(6*b[i+2]+z)*inv;
+      let inv=1/(weight+center);
+      depth[i]=(center*a[i]+r)*inv;
+      depth[i+1]=(center*a[i+1]+g)*inv;
+      depth[i+2]=(center*a[i+2]+bl)*inv;
+      if(missing)continue;
+      inv=1/(valid+center);
+      normals[i]=(center*b[i]+u)*inv;
+      normals[i+1]=(center*b[i+1]+v)*inv;
+      normals[i+2]=(center*b[i+2]+z)*inv;
+      if(light){
+        lighting[i]=(center*light[i]+lx)*inv;
+        lighting[i+1]=(center*light[i+1]+ly)*inv;
+        lighting[i+2]=(center*light[i+2]+lz)*inv;
+        lighting[i+3]=(center*light[i+3]+gain)*inv;
+      }
     }
   }
 
   // Only aligned inputs without annotations can contribute texture to relighting.
   const textured=new Set(["library","terrace","camcorder","courtyard","cats"]);
-  async function prepare(item) {
+  async function prepare(item, paper) {
+    const profile=profiles[item.id] || standard;
     const [depth, normal, input]=await Promise.all([read(item.depth),read(item.normals),
-      textured.has(item.id)?read(item.rgb).catch(()=>null):null]);
+      !paper && textured.has(item.id)?read(item.rgb).catch(()=>null):null]);
     const {width:w,height:h}=depth;
     if(normal.width!==w || normal.height!==h) throw new Error("Map dimensions differ");
     const n=w*h, vectors=new Float32Array(n*4), temp=new Float32Array(n*4);
+    const strength=new Uint8ClampedArray(n);
     const rgb=depth.data,map=normal.data,grey=item.grayscale || item.id==="cats";
     const albedo=input?.width===w && input.height===h?input.data:null;
     for(let j=0;j<n*4;j+=4){
       const r=map[j]-127.5,g=map[j+1]-127.5,b=map[j+2]-127.5;
       const len=r*r+g*g+b*b, inv=len>900?1/Math.sqrt(len):0;
+      // Near-gray JPEG pixels encode little directional information.
+      // Fade their display chroma instead of amplifying compression noise.
+      strength[j/4]=inv?(1/inv-30)*5.5:0;
       vectors[j]=r*inv;vectors[j+1]=g*inv;vectors[j+2]=b*inv;
       vectors[j+3]=grey?rgb[j]/255:position(rgb[j],rgb[j+1],rgb[j+2])/255;
     }
-    for(const step of [1,2,4]){
-      filter(vectors,temp,w,h,step,false);
-      filter(temp,vectors,w,h,step,true);
+    // A small binomial window avoids imprinting JPEG blocks onto smooth
+    // surfaces. Pixels with no normal remain neutral.
+    const weights=strength.slice();
+    for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
+      const i=y*w+x;
+      if(!weights[i])continue;
+      const cross=weights[i-w]+weights[i+w]+weights[i-1]+weights[i+1];
+      const corners=weights[i-w-1]+weights[i-w+1]+weights[i+w-1]+weights[i+w+1];
+      strength[i]=(4*weights[i]+2*cross+corners)/16;
+    }
+    if (!grey) cleanFringes(vectors,w,h);
+    for(const step of profile.steps){
+      filter(vectors,temp,w,h,step,false,profile);
+      filter(temp,vectors,w,h,step,true,profile);
     }
     const key=new ImageData(w,h),orientation=new ImageData(w,h);
     const colors=orientation.data, radii=[2,7,20], offsets=new Int32Array(4);
@@ -156,13 +247,22 @@ window.RobinGeometryRenderer = (() => {
     // to approximate contact shadows in the shaded views.
     for(let y=0,j=0;y<h;y++) for(let x=0;x<w;x++,j+=4){
       const rho=vectors[j+3],nx=vectors[j],ny=vectors[j+1],nz=vectors[j+2];
-      const color=display[Math.round(clamp(rho)*255)];
+      const chroma=strength[j/4]/255;
+      // The paper-color view uses the original scale and no extra lighting.
+      if(paper){
+        const idx=Math.round(clamp(rho)*255), c=source[idx];
+        key.data[j]=grey?idx:c[0];key.data[j+1]=grey?idx:c[1];key.data[j+2]=grey?idx:c[2];key.data[j+3]=255;
+        colors[j]=127.5*(1+chroma*nx);colors[j+1]=127.5*(1+chroma*ny);colors[j+2]=127.5*(1+chroma*nz);colors[j+3]=255;
+        continue;
+      }
+      const color=distanceColor(rho,profile);
       key.data[j]=color[0];key.data[j+1]=color[1];key.data[j+2]=color[2];key.data[j+3]=255;
       colors[j+3]=255;
       const lightness=albedo?(.22*albedo[j]+.7*albedo[j+1]+.08*albedo[j+2])/255:.55;
       if(!nx&&!ny&&!nz){
         colors[j]=colors[j+1]=colors[j+2]=128;
         // Do not invent a surface where the figure has no normal.
+        for(let c=0;c<3;c++)key.data[j+c]*=.95;
         temp[j+3]=-1-lightness;continue;
       }
       normalColor(nx,ny,nz,colors,j);
@@ -182,35 +282,40 @@ window.RobinGeometryRenderer = (() => {
       }
       // Shading for the rendered gallery only. Use local geometry for
       // relief without projecting RGB texture onto the predicted maps.
-      const ambient=1-.033*occlusion-.028*corners;
-      const keyLight=.955+.118*ny+.043*nx+.054*nz;
-      const value=Math.max(.63,ambient*keyLight);
+      const rough=clamp(variation*.31)*profile.soft;
+      const ambient=1-(.034*occlusion+.033*corners)*(1-rough);
+      const light=profile.light[0]*nx+profile.light[1]*ny+.69*nz;
+      const rim=clamp(.55*nx+.8*ny+.16*nz);
+      const value=clamp(ambient*(.917+(.18*light+.064*rim)*(1-rough)),.65,1.12);
+      const facing=clamp(.5+.5*light);
+      const intensity=clamp(ambient*(.79+.17*rho+.18*facing),.68,1.06);
       for(let c=0;c<3;c++) {
         key.data[j+c]=color[c]*value;
-        colors[j+c]*=Math.max(.72,ambient)*(.885+.095*rho+.068*ny+.065*nz);
+        colors[j+c]=128+(colors[j+c]*intensity-128)*chroma;
       }
       // Reduce harsh specular transitions in areas of rapid normal variation.
-      const diffuse=1-.15*variation;
+      const diffuse=1-.12*variation;
       temp[j]=nx*diffuse;temp[j+1]=ny*diffuse;temp[j+2]=nz*diffuse;
-      temp[j+3]=(1-.043*occlusion)*(.98+.13*rho)*(1-.031*corners)*(.61+.71*lightness);
+      temp[j+3]=(1-.035*occlusion)*(.96+.11*rho)*(1-.023*corners)*(.67+.55*lightness);
     }
-    finishMaps(key,orientation,vectors);
-    return {w,h,key,orientation,vectors:temp};
+    finishMaps(key,orientation,vectors,profile,paper?null:temp);
+    return {w,h,key,orientation,vectors:paper?null:temp,strength:paper?null:strength,light:profile.light};
   }
   function dataFor(item) {
-    if(!cache.has(item.id)){
+    const key=item.id+(item.paper?"-paper":"");
+    if(!cache.has(key)){
       if(cache.size>=3)cache.delete(cache.keys().next().value);
-      const load=prepare(item);
-      cache.set(item.id,load);
-      load.catch(()=>{if(cache.get(item.id)===load)cache.delete(item.id);});
+      const load=prepare(item,item.paper);
+      cache.set(key,load);
+      load.catch(()=>{if(cache.get(key)===load)cache.delete(key);});
     }
-    return cache.get(item.id);
+    return cache.get(key);
   }
 
   const tone = value => value<174?value:255-6561/(value-93);
   // A broad warm key and cyan rim against a cool sky. Dragging moves
   // the key and its highlight without re-filtering the maps.
-  function shade(output,{w,h,vectors:v},x,y){
+  function shade(output,{w,h,vectors:v,strength},x,y){
     const px=output.data;
     const sx=x*1.34,sy=y*1.22,sz=.73;
     const inv=1/Math.sqrt(sx*sx+sy*sy+sz*sz);
@@ -228,21 +333,23 @@ window.RobinGeometryRenderer = (() => {
         const nx=v[i],ny=v[i+1],nz=v[i+2];
         const dot=nx*lx+ny*ly+nz*lz, dx=2*col/w-1-x*.85;
         const side=2*col/w-1;
-        const falloff=.36+1.12/(1+1.45*(dx*dx+dy*dy));
-        const direct=clamp((dot+.32)*.78)*falloff;
+        const falloff=.40+.96/(1+1.45*(dx*dx+dy*dy));
+        const direct=clamp((dot+.37)*.70)*falloff;
         const rim=Math.max(0,.81*nx+.44*ny+.16*nz);
         let spec=Math.max(0,(dot+nz)*half);
         spec*=spec;spec*=spec;spec*=spec;
-        const shine=spec*spec*67*falloff;
+        const shine=spec*spec*48*falloff;
         const ambient=ny*12+nz*23;
         const vertical=2*sky-1;
         const edge=1-.125*(side*side+vertical*vertical);
         const sheen=Math.max(0,ny)*(.28+.72*sky);
         const streak=sheen/(1+10*(side-.39*x)*(side-.39*x));
         const power=edge*gain;
-        px[i]   = tone(power*(42+ambient+296*direct+9*rim+shine+42*streak-12*sheen));
-        px[i+1] = tone(power*(51+ambient+179*direct+133*rim+shine+52*streak+9*sheen));
-        px[i+2] = tone(power*(110+ambient+57*direct+108*rim+shine+52*streak+42*sheen));
+        const opacity=strength[i/4]/255;
+        const indirect=1-opacity;
+        px[i]   = indirect*90 + opacity*tone(power*(47+ambient+256*direct+9*rim+shine+42*streak-12*sheen));
+        px[i+1] = indirect*118 + opacity*tone(power*(60+ambient+159*direct+117*rim+shine+52*streak+9*sheen));
+        px[i+2] = indirect*156 + opacity*tone(power*(112+ambient+54*direct+98*rim+shine+52*streak+42*sheen));
       }
     }
   }
@@ -277,7 +384,7 @@ window.RobinGeometryRenderer = (() => {
       const ctx=canvas.getContext("2d");
       const fixed=kind==="depth"?data.key:kind==="orientation"?data.orientation:null;
       const output=fixed || ctx.createImageData(data.w,data.h);
-      let x=-.72,y=.68,frame=0;
+      let [x,y]=data.light, frame=0;
       function paint(){
         frame=0;
         if(signal.aborted||!canvas.isConnected)return;
@@ -305,10 +412,10 @@ window.RobinGeometryRenderer = (() => {
       },{signal});
       canvas.addEventListener("pointermove",e=>{if(e.pointerId===drag)point(e);},{signal});
       canvas.addEventListener("lostpointercapture",()=>{drag=null;},{signal});
-      canvas.addEventListener("dblclick",()=>move(-.72,.68),{signal});
+      canvas.addEventListener("dblclick",()=>move(...data.light),{signal});
       canvas.addEventListener("keydown",e=>{
         const directions={ArrowLeft:[x-.14,y],ArrowRight:[x+.14,y],ArrowUp:[x,y+.14],
-                          ArrowDown:[x,y-.14],Home:[-.72,.68]};
+                          ArrowDown:[x,y-.14],Home:data.light};
         if(!directions[e.key])return;
         e.preventDefault();move(...directions[e.key]);
       },{signal});

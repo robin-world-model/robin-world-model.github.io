@@ -1,5 +1,6 @@
 // Native image triplets from the project's qualitative figures. The depth images
-// are visualizations only. The interactive point cloud uses its own depth data.
+// are visualizations only. Crop rectangles locate the RGB frame on the
+// full map grid for the illustrative point cloud. They do not change the files.
 window.RobinGeometryExamples = [
   // robin_vis.pdf, 3D Geometry (RGB / inverse depth / surface normals)
   ["library",   "Library aisle",   "depth",   "depth"],   // 106 / 107 / 108
@@ -15,6 +16,7 @@ window.RobinGeometryExamples = [
   ["cats",      "Two cats",        "normals", "rgb"]      // 64 / 66 / 67
 ].map(([id, title, mode, thumbnail], index) => {
   const file = key => "static/img/geometry/" + id + "-" + key + ".jpg";
-  return { index, id, title, mode, thumb:file(thumbnail), rgb:file("rgb"),
+  const crop = { racer: [8,16,656,352], dining: [9,6,652,378] }[id];
+  return { index, id, title, mode, crop, thumb:file(thumbnail), rgb:file("rgb"),
     depth:file("depth"), normals:file("normals") };
 });
