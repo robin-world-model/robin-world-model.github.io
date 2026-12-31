@@ -1,14 +1,14 @@
 // Native image triplets from the project's qualitative figures. The depth images
 // are visualizations only. Crop rectangles locate the RGB frame on the
 // full map grid for the illustrative point cloud. They do not change the files.
-window.RobinGeometryExamples = [
-  // robin_vis.pdf, 3D Geometry (RGB / inverse depth / surface normals)
+window.SpatialWorldGeometryExamples = [
+  // Fig. 3, 3D Geometry (RGB / inverse depth / surface normals)
   ["racer",     "Race track",      "depth",   "rgb"],     // 102 / 103 / 104
   ["library",   "Library aisle",   "depth",   "depth"],   // 106 / 107 / 108
   ["courtyard", "Courtyard",       "normals", "rgb"],     // 110 / 111 / 112
   ["dining",    "Dining room",     "depth",   "normals"], // 121 / 118 / 119
   ["terrace",   "Outdoor kitchen", "normals", "rgb"],     // 114 / 115 / 116
-  // robin_vis.pdf, geometry generated for spatial reasoning
+  // Fig. 3, geometry generated for spatial reasoning
   ["train",     "Train straps",    "depth",   "normals"], // 30 / 44 / 33
   ["desk",      "Study desk",      "normals", "depth"],   // 34 / 41 / 35
   ["camcorder", "Camcorder",       "depth",   "normals"], // 36 / 42 / 37

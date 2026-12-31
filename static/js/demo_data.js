@@ -1,4 +1,4 @@
-window.ROBIN_DEMOS = [
+window.SPATIALWORLD_DEMOS = [
   {
     "id": "5",
     "key": "5_memory",

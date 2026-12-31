@@ -1,5 +1,5 @@
 // All motion belongs to the tetrahedron clock. No second animation loop or hit surface.
-window.RobinOrbit = function (ctx) {
+window.SpatialWorldOrbit = function (ctx) {
   const tau = Math.PI * 2;
   const tracks = [
     {tilt:.36, a:228, b:176, color:"#13999d", glow:"#52c8c5"},
