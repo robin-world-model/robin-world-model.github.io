@@ -3255,6 +3255,29 @@
   }
 
   // ---------- 14. Benchmark Tabs ----------
+  // Rank the distinct scores shown in each column. Unmarked WorldModelBench
+  // metrics are higher-is-better. Ignore missing values and footnote suffixes.
+  document.querySelectorAll("#benchmarks .tbl").forEach((table) => {
+    const rows = Array.from(table.tBodies[0].rows);
+    Array.from(table.tHead.rows[0].cells).forEach((header, column) => {
+      const entries = rows.map(row => row.cells[column])
+        .filter(cell => cell.matches(".num, .best"))
+        .map(cell => ({ cell, value: parseFloat(cell.textContent) }))
+        .filter(entry => Number.isFinite(entry.value));
+      const direction = header.textContent.includes("↓") ? 1 : -1;
+      const top = [...new Set(entries.map(entry => entry.value))]
+        .sort((a, b) => direction * (a - b)).slice(0, 3);
+      entries.forEach(({ cell, value }) => {
+        const rank = top.indexOf(value) + 1;
+        if (!rank) return;
+        const score = document.createElement("span");
+        score.dataset.rank = rank;
+        score.title = ["Best", "2nd", "3rd"][rank - 1] + " in this column";
+        score.append(...cell.childNodes);
+        cell.append(score);
+      });
+    });
+  });
   const benchTabs = [...document.querySelectorAll("#bench-tabs .chip")];
   const benchPanels = document.querySelectorAll("[data-bench-panel]");
   benchTabs.forEach((tab) => {
