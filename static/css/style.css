@@ -1,4 +1,4 @@
-/* Robin-World Project Page — Clean, Understated Academic Light Theme */
+/* SpatialWorld-R1 Project Page — Clean, Understated Academic Light Theme */
 :root {
   --ink: #0f172a;
   --ink-soft: #475569;
@@ -73,8 +73,9 @@ a:hover { text-decoration: underline; }
 }
 .topnav .links a:hover { color: var(--ink); text-decoration: none; background: #f1f5f9; }
 .topnav .links a.active { color: var(--ink); background: #f1f5f9; border-color: var(--line-strong); font-weight: 600; }
-@media (max-width: 950px) {
+@media (max-width: 1000px) {
   .topnav { padding-inline: 16px 0; gap: 10px; }
+  .topnav .brand { font-size: clamp(14px, 4vw, 16px); }
   .topnav .links { mask-image: linear-gradient(to right, black calc(100% - 32px), transparent); }
   .topnav .links::after { content: ""; flex: 0 0 30px; }
 }
@@ -127,8 +128,9 @@ a:hover { text-decoration: underline; }
 }
 .hero h1 {
   margin: 8px 0 0; font: 700 clamp(46px, min(7vw, 7.6svh), 80px)/1 var(--serif);
-  letter-spacing: -.035em;
+  letter-spacing: -.035em; white-space: nowrap;
 }
+.model-name { white-space: nowrap; }
 .grad { color: var(--navy); }
 .hero .subtitle {
   margin: 6px auto 0; max-width: 800px;
@@ -226,7 +228,7 @@ a:hover { text-decoration: underline; }
   .film-row { padding-bottom: 28px; }
   .hero .film { max-width: 620px; }
   .hero .badge { font-size: 10px; letter-spacing: .9px; }
-  .hero h1 { margin-top: 14px; font-size: clamp(34px, 11.5vw, 54px); }
+  .hero h1 { margin-top: 14px; font-size: min(10.5vw, 54px); }
   .hero .subtitle { max-width: 24em; }
   .byline .authors { font-size: 14px; column-gap: 14px; }
   .byline .affiliations { font-size: 13px; column-gap: 14px; }
@@ -242,7 +244,6 @@ a:hover { text-decoration: underline; }
 }
 @media (max-width: 389px) {
   .hero .btn { padding-inline: 6px; gap: 4px; font-size: 11.5px; }
-  #showcase .title { text-wrap: balance; }
 }
 @media (max-width: 350px) {
   .hero-intro { padding-block: 14px; }
@@ -273,6 +274,7 @@ section.block.dark { background: var(--paper-tint); color: var(--ink); }
 .eyebrow.p3 { color: var(--p3); }
 .eyebrow.p4 { color: var(--p4); }
 h2.title { font: 600 clamp(27px, 3.6vw, 38px)/1.15 var(--serif); letter-spacing: -.45px; margin: 0; color: var(--ink); }
+#showcase .title { text-wrap: balance; }
 h3 { font: 600 19.5px/1.3 var(--serif); margin: 0 0 8px; color: var(--ink); }
 .lead { font-size: clamp(14.5px, 1.3vw, 16px); line-height: 1.5; color: var(--ink-soft); max-width: 840px; margin: 0; }
 
@@ -448,6 +450,7 @@ body:has(.pc3d-expanded[open]) { overflow: hidden; }
   #geo-cmp .lab { font-size: 10px; padding: 5px; }
   #geo-cmp .lab.l { left: 5px; }
   #geo-cmp .lab.r { right: 5px; }
+  #geo-cmp:not(.separate-views) .lab.r { max-width: calc(100% - 90px); text-align: center; text-wrap: balance; }
 }
 .pc3d-size-pill input[type="range"] {
   width: 66px; height: 4px; accent-color: #7deedc; cursor: pointer; margin: 0;
@@ -677,6 +680,7 @@ body:has(.pc3d-expanded[open]) { overflow: hidden; }
   .jump-routes { grid-row: 2; height: 48px; }
   .jump-comparison > .jump-card:not(.jump-source) { grid-row: 3; }
   .jump-comparison .j-badge { position: static; display: block; border-radius: 0; font-size: 10px; line-height: 1.3; white-space: normal; }
+  .jump-comparison .j-badge.jepa { padding-inline: 2px; text-wrap: balance; }
   .jump-comparison > .jump-card { align-self: start; }
   .jump-card img.jump-echo { height: auto; }
 }
@@ -1653,7 +1657,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.8px; }
 .tbl td [data-rank] { display: inline-block; padding: 2px 7px; margin-block: -2px; min-width: 7ch; }
 .tbl.compact td [data-rank] { padding-inline: 5px; min-width: 6.5ch; }
 @media (max-width: 1024px) {
-  .tblwrap { --method-width: clamp(112px, 32vw, 156px); }
+  .tblwrap { --method-width: clamp(128px, 32vw, 156px); }
   .tbl th:first-child, .tbl td:first-child {
     position: sticky; left: 0; z-index: 1;
     background: var(--card); box-shadow: inset -1px 0 var(--line);

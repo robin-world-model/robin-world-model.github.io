@@ -1851,7 +1851,7 @@
     comparison.classList.toggle("separate-views", !!sc.split);
     geoRightImg.src = m.pred;
     geoLeftLab.textContent = left === "rgb" ? "Input RGB" : "Ref / Sensor";
-    geoRightLab.textContent = `Robin-World · ${m.name}`;
+    geoRightLab.textContent = `SpatialWorld-R1 · ${m.name}`;
     geoRightCanvas.hidden = true;
     geoRightImg.hidden = false;
     renderer?.unbind(geoRightCanvas);
@@ -1866,7 +1866,7 @@
         onLight() {
           geoRightCanvas.hidden = false;
           geoRightImg.hidden = true;
-          geoRightLab.textContent = "Robin-World · " + label;
+          geoRightLab.textContent = "SpatialWorld-R1 · " + label;
         }
       });
     }
@@ -2146,7 +2146,7 @@
         <div class="sr-msg bot" id="sr-bot-bubble" style="display:none">
           <div class="sr-bubble bot">
             <div class="sr-who">
-              <span>${key === "blink" ? "BLINK · REFERENCE ANSWER" : "ROBIN-WORLD · COGT GROUNDED RESPONSE"}</span>
+              <span>${key === "blink" ? "BLINK · REFERENCE ANSWER" : "SpatialWorld-R1 · COGT GROUNDED RESPONSE"}</span>
               <span class="sr-tag ${it.tagCls}">${it.tag}</span>
             </div>
             ${it.maps ? `<a class="sr-image-link" href="${it.maps}" target="_blank" rel="noopener" aria-label="Open the full-size geometric maps"><img class="sr-maps" src="${it.maps}" alt="F, rho, N geometric maps"></a>` : ""}
@@ -3053,8 +3053,8 @@
     qa: {
       title: "Spatial Reasoning",
       metric: "87.4% / 76.50%",
-      vid: "static/video/pillars/qa.mp4",
-      poster: "static/video/pillars/qa.jpg",
+      vid: "static/video/pillars/qa.mp4?v=sw-r1",
+      poster: "static/video/pillars/qa.jpg?v=sw-r1",
       color: "#5b4d96",
       mods: ["image", "video", "lang"],
       lanes: ["und", "gen"],
