@@ -102,6 +102,36 @@
   const cameraClip = document.getElementById("cam-pillar-vid");
   if (cameraClip) demoObserver.observe(cameraClip);
 
+  // ---------- 2. Drifting thumbnails behind the project title ----------
+  const mosaic = document.getElementById("mosaic");
+  if (mosaic && !navigator.connection?.saveData) {
+    const tiles = [
+      "world/xview_c1_3", "mosaic/pts3d_desert", "mosaic/cam_classroom_field", "geometry/racer-normals",
+      "world/traj_c2_3", "mosaic/pts3d_racer", "mosaic/depth_courtyard", "mosaic/cam_aurora_field",
+      "world/traj_m2_3", "mosaic/pts3d_courtyard", "geometry/dining-normals", "mosaic/cam_rooftops_field",
+      "world/traj_m1_3", "mosaic/pts3d_living", "mosaic/depth_racer", "geometry/terrace-normals"
+    ];
+    function buildRows() {
+      for (const offset of [0, 5, 10]) {
+        const row = document.createElement("div");
+        // Repeat an identical strip so a half-width translation loops seamlessly.
+        const strip = tiles.slice(offset).concat(tiles.slice(0, offset));
+        for (const tile of strip.concat(strip)) {
+          const img = new Image();
+          img.alt = "";
+          img.fetchPriority = "low";
+          img.decoding = "async";
+          img.src = "static/img/" + tile + ".jpg";
+          row.append(img);
+        }
+        mosaic.append(row);
+      }
+    }
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !mosaic.childElementCount) buildRows();
+      mosaic.classList.toggle("paused", !entry.isIntersecting);
+    }).observe(mosaic.parentElement);
+  }
 
   // ---------- 3. Reveal, staggered bar charts & count-up KPI metrics ----------
   function animateBars(box) {
