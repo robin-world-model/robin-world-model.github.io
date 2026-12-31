@@ -52,8 +52,8 @@ window.RobinShowcase = function ({ examples, feedback, questions, videos, openDe
     sim: {
       title: "World Simulation", section: "#world", color: "#2055b1", edge: "#4da4ff",
       items: [
-        ["111","Through the neon streets"],["112_memory","A snowy village loop"],
-        ["15","Across the dunes"],["50","A walk through the garden"],
+        ["50","A walk through the garden"],["112_memory","A snowy village loop"],
+        ["15","Across the dunes"],["55","Through the parking garage"],
         ["2","Exploring Mars by rover"],["38","Looking up in the library"],
         ["5_memory","Returning to the gallery"],["29","Orbiting the temple plaza"],
         ["80","Aboard the spaceship"]

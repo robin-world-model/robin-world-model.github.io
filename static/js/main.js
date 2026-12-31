@@ -23,7 +23,6 @@
   if (film) {
     const cover = film.querySelector(".film-cover");
     const movie = film.querySelector("video");
-    const hero = film.closest(".hero");
     let inView = false;
     // The hero can briefly be visible before the browser scrolls to a deep link.
     let waitingForAnchor = Boolean(document.getElementById(location.hash.slice(1))?.closest("section"));
@@ -79,11 +78,7 @@
         film.scrollIntoView({ block: "center" });
       }
     });
-    movie.addEventListener("playing", () => hero.classList.add("film-playing"));
-    const resumeMosaic = () => hero.classList.remove("film-playing");
-    movie.addEventListener("pause", resumeMosaic);
     movie.addEventListener("error", () => {
-      resumeMosaic();
       movie.hidden = true;
       cover.hidden = false;
       const alternative = movie.src === cover.href ? cover.dataset.mobile : cover.href;
@@ -107,62 +102,6 @@
   const cameraClip = document.getElementById("cam-pillar-vid");
   if (cameraClip) demoObserver.observe(cameraClip);
 
-
-  // ---------- 2. Hero drifting mosaic (World Sim + Depth + Normals + 3D Point Clouds + Camera Fields) ----------
-  const mosaic = document.getElementById("mosaic");
-  if (mosaic && demos.length) {
-    const worldPosters = demos.map((d) => d.poster);
-    const camTiles = [
-      "static/img/mosaic/cam_aurora_field.jpg",
-      "static/img/mosaic/cam_rooftops_field.jpg",
-      "static/img/mosaic/cam_classroom_field.jpg",
-      "static/img/feedback/fb_r0_target.jpg",
-      "static/img/feedback/fb_r1_target.jpg",
-      "static/img/dense/dense_0_2.jpg",
-    ];
-    const pts3dTiles = [
-      "static/img/mosaic/pts3d_library.jpg",
-      "static/img/mosaic/pts3d_staircase.jpg",
-      "static/img/mosaic/pts3d_racer.jpg",
-      "static/img/mosaic/pts3d_courtyard.jpg",
-      "static/img/mosaic/pts3d_living.jpg",
-      "static/img/mosaic/pts3d_desert.jpg",
-    ];
-    const geoMapTiles = [
-      "static/img/mosaic/depth_racer.jpg",
-      "static/img/dense/dense_1_6.jpg",
-      "static/img/mosaic/depth_courtyard.jpg",
-      "static/img/dense/dense_gt_2_4.jpg",
-      "static/img/dense/dense_gt_3_4.jpg",
-      "static/img/dense/dense_gt_4_4.jpg",
-      "static/img/dense/dense_0_6.jpg",
-      "static/img/dense/dense_gt_2_2.jpg",
-    ];
-    const mixed = [];
-    const maxLen = Math.max(worldPosters.length, camTiles.length, pts3dTiles.length, geoMapTiles.length);
-    for (let i = 0; i < maxLen; i++) {
-      mixed.push(worldPosters[i % worldPosters.length]);
-      mixed.push(pts3dTiles[i % pts3dTiles.length]);
-      mixed.push(geoMapTiles[i % geoMapTiles.length]);
-      mixed.push(camTiles[i % camTiles.length]);
-    }
-    for (let r = 0; r < 5; r++) {
-      const row = document.createElement("div");
-      row.className = "row";
-      const offset = (r * 5) % mixed.length;
-      const shifted = mixed.slice(offset).concat(mixed.slice(0, offset));
-      const doubled = shifted.concat(shifted);
-      doubled.forEach((src) => {
-        const img = document.createElement("img");
-        img.fetchPriority = "low";
-        img.src = src;
-        img.alt = "";
-        img.loading = "eager";
-        row.appendChild(img);
-      });
-      mosaic.appendChild(row);
-    }
-  }
 
   // ---------- 3. Reveal, staggered bar charts & count-up KPI metrics ----------
   function animateBars(box) {
@@ -2137,6 +2076,10 @@
         ? `<div class="sr-scale-box"><div class="sr-scale-row" style="margin:0"><span>${it.meta.left}</span><b style="color:#15803d">${it.meta.right}</b></div></div>`
         : "");
 
+    const replyIcon = `<div class="sr-avatar bot" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6 4V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h5"/>
+      </svg></div>`;
     srGallery.innerHTML = `
       <div class="sr-head">
         <div class="sr-head-l">
@@ -2168,7 +2111,7 @@
             <span>Generating CoGT Geometric Maps (F, ρ, N)</span>
             <span class="sr-typing-dot"></span><span class="sr-typing-dot"></span><span class="sr-typing-dot"></span>
           </div>
-          <div class="sr-avatar bot" aria-hidden="true"><img src="static/img/logo.png" alt="Robin-World"></div>
+          ${replyIcon}
         </div>
         <div class="sr-msg bot" id="sr-bot-bubble" style="display:none">
           <div class="sr-bubble bot">
@@ -2184,7 +2127,7 @@
               <span class="sr-pill ${it.cogtCls || "good"}" hidden></span>
             </div>
           </div>
-          <div class="sr-avatar bot" aria-hidden="true"><img src="static/img/logo.png" alt="Robin-World"></div>
+          ${replyIcon}
         </div>
       </div>`;
 

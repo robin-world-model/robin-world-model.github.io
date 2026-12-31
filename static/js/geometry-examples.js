@@ -3,8 +3,8 @@
 // full map grid for the illustrative point cloud. They do not change the files.
 window.RobinGeometryExamples = [
   // robin_vis.pdf, 3D Geometry (RGB / inverse depth / surface normals)
-  ["library",   "Library aisle",   "depth",   "depth"],   // 106 / 107 / 108
   ["racer",     "Race track",      "depth",   "rgb"],     // 102 / 103 / 104
+  ["library",   "Library aisle",   "depth",   "depth"],   // 106 / 107 / 108
   ["courtyard", "Courtyard",       "normals", "rgb"],     // 110 / 111 / 112
   ["dining",    "Dining room",     "depth",   "normals"], // 121 / 118 / 119
   ["terrace",   "Outdoor kitchen", "normals", "rgb"],     // 114 / 115 / 116

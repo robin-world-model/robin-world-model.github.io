@@ -45,7 +45,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
   let focus = "sim", index = 0, hover = null, drag = null, movement = null;
   let width, height, dpr, visible = false, frameId = 0, lastPaint = 0;
 
-  const orbit = window.RobinOrbit?.(ctx, queue);
+  const orbit = window.RobinOrbit?.(ctx);
 
   // Each face passes the camera once per orbit. Automatic selections must
   // follow the pose without starting another animation towards a preset.
@@ -264,7 +264,7 @@ window.RobinTetrahedron = function (canvas, faces, select, step, getVideo) {
       }
     }
     visibleFaces.forEach(f=>drawFace(f.face,pts,f.normal));
-    orbit?.draw(width, height, true, pts);
+    orbit?.draw(width, height, true);
     const active=regions.find(p=>p.selected);
     if(active && active.facing>0.08)marker(active,now);
     if(movement || spinning || (animateVideo && active))queue();
