@@ -127,9 +127,11 @@ a:hover { text-decoration: underline; }
   letter-spacing: 1.25px; color: var(--ink-soft); text-transform: uppercase;
 }
 .hero h1 {
+  display: flex; align-items: center; justify-content: center; gap: .1em;
   margin: 12px 0 0; font: 700 clamp(46px, min(7vw, 7.6svh), 80px)/1 var(--serif);
   letter-spacing: -.035em; white-space: nowrap;
 }
+.hero-logo { width: 1.24em; height: 1.24em; margin-block: -.12em; }
 .model-name { white-space: nowrap; }
 .grad { color: var(--navy); }
 .hero .subtitle {
