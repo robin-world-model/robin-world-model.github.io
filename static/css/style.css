@@ -88,7 +88,7 @@ a:hover { text-decoration: underline; }
 }
 .hero-intro {
   position: relative; isolation: isolate; overflow: hidden; text-align: center;
-  padding: clamp(16px, 9.4svh - 65px, 40px) var(--gutter) 20px;
+  padding: clamp(16px, 9.4svh - 65px, 21px) var(--gutter) 20px;
 }
 /* End the moving image rows at the project links, above the film. */
 #mosaic {
@@ -131,7 +131,7 @@ a:hover { text-decoration: underline; }
   margin: 12px 0 0; font: 700 clamp(46px, min(7vw, 7.6svh), 80px)/1 var(--serif);
   letter-spacing: -.035em; white-space: nowrap;
 }
-.hero-logo { width: 1.24em; height: 1.24em; margin-block: -.12em; }
+.hero-logo { width: 1.56em; height: 1.56em; margin-block: max(-8px, -.14em); }
 .model-name { white-space: nowrap; }
 .grad { color: var(--navy); }
 .hero .subtitle {
@@ -174,7 +174,7 @@ a:hover { text-decoration: underline; }
 /* Project film: reserve the frame before any media is fetched. */
 .hero .badge, .hero .subtitle { text-wrap: balance; }
 .hero .film {
-  width: min(100%, clamp(600px, calc((100svh - 450px) * 16 / 9), 1060px));
+  width: min(100%, clamp(600px, calc((100svh - 466px) * 16 / 9), 1060px));
   margin-inline: auto;
   position: relative;
   aspect-ratio: 16 / 9;
@@ -212,7 +212,7 @@ a:hover { text-decoration: underline; }
 @media (min-width: 761px) and (max-height: 810px) {
   .hero-intro { padding-block: 13px 16px; }
   .film-row { padding-bottom: 22px; }
-  .hero .film { width: min(100%, max(565px, calc((100svh - 391px) * 16 / 9))); }
+  .hero .film { width: min(100%, max(565px, calc((100svh - 403px) * 16 / 9))); }
   .hero .badge { font-size: 10.5px; }
   .hero h1 { margin-block: 11px 0; }
   .hero .subtitle { margin-top: 8px; font-size: 21px; }
@@ -250,7 +250,7 @@ a:hover { text-decoration: underline; }
   .hero .btn { padding-inline: 6px; gap: 4px; font-size: 11.5px; }
 }
 @media (max-width: 350px) {
-  .hero-intro { padding-block: 14px; }
+  .hero-intro { padding-block: 9px; }
   .hero h1 { margin-top: 8px; }
   .byline { margin-top: 17px; }
   .byline .authors { gap: 6px 12px; font-size: 13px; }
