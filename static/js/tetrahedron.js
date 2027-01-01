@@ -1,6 +1,6 @@
 // Four regular triangular faces, each with nine independently selectable previews.
 // The face-local basis maps directly to a canvas affine transform under orthographic projection.
-window.SpatialWorldTetrahedron = function (canvas, faces, select, step, getVideo) {
+window.SpatialWMTetrahedron = function (canvas, faces, select, step, getVideo) {
   const { Vector3: V, Quaternion: Q, Matrix4 } = window.THREE;
   const ctx = canvas.getContext("2d");
   const tip = canvas.parentElement.querySelector(".rw-tip");
@@ -45,7 +45,7 @@ window.SpatialWorldTetrahedron = function (canvas, faces, select, step, getVideo
   let focus = "sim", index = 0, hover = null, drag = null, movement = null;
   let width, height, dpr, visible = false, frameId = 0, lastPaint = 0;
 
-  const orbit = window.SpatialWorldOrbit?.(ctx);
+  const orbit = window.SpatialWMOrbit?.(ctx);
 
   // Each face passes the camera once per orbit. Automatic selections must
   // follow the pose without starting another animation towards a preset.

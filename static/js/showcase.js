@@ -1,7 +1,7 @@
 // The four faces use the same media and case indices as the full experiments below.
-window.SpatialWorldShowcase = function ({ examples, feedback, questions, videos, openDemo }) {
+window.SpatialWMShowcase = function ({ examples, feedback, questions, videos, openDemo }) {
   const root = document.getElementById("rw-showcase");
-  if (!root || !examples || !window.THREE || !window.SpatialWorldTetrahedron || !window.ResizeObserver ||
+  if (!root || !examples || !window.THREE || !window.SpatialWMTetrahedron || !window.ResizeObserver ||
       !window.Path2D || !document.getElementById("rw-solid")?.getContext("2d")) return;
   const $ = selector => root.querySelector(selector);
   const content = $(".rw-content");
@@ -66,7 +66,7 @@ window.SpatialWorldShowcase = function ({ examples, feedback, questions, videos,
   const order = Object.keys(faces);
   let face = "sim", tile = 0, video = null, mode = "normals";
   let inView = false, manuallyPaused = manualPlayback;
-  const model = window.SpatialWorldTetrahedron($("#rw-solid"), faces, choose, step, () => video);
+  const model = window.SpatialWMTetrahedron($("#rw-solid"), faces, choose, step, () => video);
   const dots = faces.sim.items.map((_,i)=>{
     const dot = document.createElement("button");
     dot.type = "button";
@@ -83,7 +83,7 @@ window.SpatialWorldShowcase = function ({ examples, feedback, questions, videos,
   function choose(key,index,automatic=false) {
     model.turn(key,index,automatic);
     if (face===key && tile===index && content.childElementCount) return;
-    content.querySelectorAll(".rw-map-window canvas").forEach(c=>window.SpatialWorldGeometryRenderer?.unbind(c));
+    content.querySelectorAll(".rw-map-window canvas").forEach(c=>window.SpatialWMGeometryRenderer?.unbind(c));
     if (video) {
       video.onplay=video.onpause=video.ontimeupdate=video.onended=video.onseeked=video.onerror=video.onloadedmetadata=null;
       video.pause();
@@ -206,7 +206,7 @@ window.SpatialWorldShowcase = function ({ examples, feedback, questions, videos,
     // The report has two slightly differently framed inputs. Use separate full
     // views for those pairs so the divider never implies false registration.
     const aligned=item.id!=="racer" && item.id!=="dining";
-    const renderer=window.SpatialWorldGeometryRenderer;
+    const renderer=window.SpatialWMGeometryRenderer;
     content.innerHTML=
       '<div class="rw-map-window">' +
       '<img class="rw-after" draggable="false" alt="">' +

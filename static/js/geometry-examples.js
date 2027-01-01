@@ -1,7 +1,7 @@
 // Native image triplets from the project's qualitative figures. The depth images
 // are visualizations only. Crop rectangles locate the RGB frame on the
 // full map grid for the illustrative point cloud. They do not change the files.
-window.SpatialWorldGeometryExamples = [
+window.SpatialWMGeometryExamples = [
   // Fig. 3, 3D Geometry (RGB / inverse depth / surface normals)
   ["racer",     "Race track",      "depth",   "rgb"],     // 102 / 103 / 104
   ["library",   "Library aisle",   "depth",   "depth"],   // 106 / 107 / 108

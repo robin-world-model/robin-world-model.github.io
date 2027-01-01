@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SpatialWorld-R1 — Unifying 3D Spatial Reasoning and World Simulation</title>
-<meta name="description" content="SpatialWorld-R1 unifies camera perception, 3D geometry, spatial reasoning, and controllable world simulation in one multimodal spatial foundation model.">
+<title>SpatialWM — Unifying 3D Spatial Reasoning and World Simulation</title>
+<meta name="description" content="SpatialWM unifies camera perception, 3D geometry, spatial reasoning, and controllable world simulation in one multimodal spatial foundation model.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=sw-clean-1">
+<link rel="stylesheet" href="static/css/style.css?v=spatialwm-1">
 <link rel="stylesheet" href="static/css/showcase.css?v=geo-4">
 </head>
 <body>
 
 <!-- ============ navigation ============ -->
 <nav class="topnav" id="topnav">
-  <a class="brand" href="#top">SpatialWorld-R1</a>
+  <a class="brand" href="#top">SpatialWM</a>
   <div class="links">
     <a href="#showcase">Demos</a>
     <a href="#overview">Overview</a>
@@ -35,7 +35,7 @@
   <div class="hero-intro">
     <div id="mosaic" aria-hidden="true"></div>
     <span class="badge">First Unified Generation &amp; Understanding Model on 33B H3</span>
-    <h1>Spatial<span class="grad">World-R1</span></h1>
+    <h1>Spatial<span class="grad">WM</span></h1>
     <p class="subtitle">Unifying 3D Spatial Reasoning and World Simulation</p>
 
     <div class="byline">
@@ -62,10 +62,10 @@
     </div>
 
     <div class="buttons">
-      <a class="btn primary" href="https://github.com/Richard-Zhang-AI/SpatialWorld-R1" target="_blank" rel="noopener">
+      <a class="btn primary" href="https://github.com/Richard-Zhang-AI/SpatialWM" target="_blank" rel="noopener">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 7-5 5 5 5m12-10 5 5-5 5m-4-14-4 18"/></svg>Code
       </a>
-      <a class="btn" href="https://huggingface.co/Richard-ZZZZZ/SpatialWorld-R1" target="_blank" rel="noopener">
+      <a class="btn" href="https://huggingface.co/Richard-ZZZZZ/SpatialWM" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>Weights
       </a>
       <a class="btn" href="#showcase">
@@ -81,8 +81,8 @@
   </div>
   <div class="film-row">
     <div class="film" id="film">
-      <a class="film-cover" href="static/video/overview/spatialworld-r1-1080.mp4?v=sw-clean-1"
-         data-mobile="static/video/overview/spatialworld-r1-720.mp4?v=sw-clean-1" aria-label="Play SpatialWorld-R1 project video, 2 minutes 8 seconds">
+      <a class="film-cover" href="static/video/overview/spatialwm-1080.mp4?v=spatialwm-1"
+         data-mobile="static/video/overview/spatialwm-720.mp4?v=spatialwm-1" aria-label="Play SpatialWM project video, 2 minutes 8 seconds">
         <img src="static/video/overview/courtyard-1600.webp" alt="" width="1600" height="900"
              srcset="static/video/overview/courtyard-768.webp 768w, static/video/overview/courtyard-1600.webp 1600w"
              sizes="(max-width: 760px) 94vw, (max-width: 1100px) 96vw, 1060px" fetchpriority="high">
@@ -90,9 +90,9 @@
         <time datetime="PT2M8S">2:08</time>
       </a>
       <video hidden width="1920" height="1080" muted playsinline controls preload="none"
-             aria-label="SpatialWorld-R1 — Unifying 3D Spatial Reasoning and World Simulation">
-        <track kind="captions" src="static/video/overview/spatialworld-r1.en.vtt" srclang="en" label="English">
-        <track kind="subtitles" src="static/video/overview/spatialworld-r1.zh.vtt" srclang="zh-Hans" label="简体中文">
+             aria-label="SpatialWM — Unifying 3D Spatial Reasoning and World Simulation">
+        <track kind="captions" src="static/video/overview/spatialwm.en.vtt" srclang="en" label="English">
+        <track kind="subtitles" src="static/video/overview/spatialwm.zh.vtt" srclang="zh-Hans" label="简体中文">
       </video>
     </div>
   </div>
@@ -103,7 +103,7 @@
   <div class="wrap">
     <header class="section-heading">
       <div class="eyebrow">Interactive demos</div>
-      <h2 class="title">What can <span class="model-name">SpatialWorld-R1</span> do?</h2>
+      <h2 class="title">What can <span class="model-name">SpatialWM</span> do?</h2>
     </header>
     <div id="rw-showcase" data-active="sim">
       <div class="rw-faces" role="group" aria-label="Select a capability">
@@ -186,7 +186,7 @@
           </div>
 
           <div class="teaser-core" id="teaser-core">
-            <div class="t-core-title">SpatialWorld-R1</div>
+            <div class="t-core-title">SpatialWM</div>
             <div class="t-core-grid">
               <div class="t-lane" data-core="und">
                 <span class="t-lane-lbl und">Understanding</span>
@@ -292,7 +292,7 @@
 
       <figure class="pipeline-figure">
         <div class="pipeline-board" id="arch-board">
-          <img class="pipeline-original" src="static/img/method_light.png?v=sw-clean-1" alt="SpatialWorld-R1 architecture with Encoding, Understanding, Geometric Reasoning and Generation">
+          <img class="pipeline-original" src="static/img/method_light.png?v=spatialwm-1" alt="SpatialWM architecture with Encoding, Understanding, Geometric Reasoning and Generation">
 
           <svg class="pipeline-overlay" id="arch-overlay" viewBox="0 0 2048 820" preserveAspectRatio="none">
             <defs>
@@ -566,8 +566,8 @@
           <h3 style="margin:0">Camera Calibration Radar · MegaDepth, TartanAir &amp; LaMAR</h3>
           <span class="small muted">CoGT ranks first on <b>36 of 36</b> metrics, including one tie with Direct.</span>
         </div>
-        <a class="fig-fill sr-image-link" href="static/img/camera_radar_light.png?v=sw-clean-1" target="_blank" rel="noopener" aria-label="Open the full-size camera calibration radar charts">
-          <img class="figimg" src="static/img/camera_radar_light.png?v=sw-clean-1" alt="MegaDepth, TartanAir, LaMAR camera perception radar charts">
+        <a class="fig-fill sr-image-link" href="static/img/camera_radar_light.png?v=spatialwm-1" target="_blank" rel="noopener" aria-label="Open the full-size camera calibration radar charts">
+          <img class="figimg" src="static/img/camera_radar_light.png?v=spatialwm-1" alt="MegaDepth, TartanAir, LaMAR camera perception radar charts">
         </a>
       </div>
 
@@ -657,11 +657,11 @@
         </div>
         <div class="cmp" id="geo-cmp">
           <img id="geo-left-img" src="static/img/geometry/racer-rgb.jpg" alt="Input or reference" draggable="false">
-          <div class="top"><img id="geo-right-img" src="static/img/geometry/racer-depth.jpg" alt="SpatialWorld-R1 prediction" draggable="false"><canvas id="geo-right-canvas" hidden></canvas></div>
+          <div class="top"><img id="geo-right-img" src="static/img/geometry/racer-depth.jpg" alt="SpatialWM prediction" draggable="false"><canvas id="geo-right-canvas" hidden></canvas></div>
           <div class="bar"></div>
           <div class="knob" role="slider" tabindex="0" aria-label="Compare geometry input and prediction" aria-valuemin="2" aria-valuemax="98" aria-valuenow="52">↔</div>
           <span class="lab l" id="geo-left-lab">Input RGB</span>
-          <span class="lab r" id="geo-right-lab">SpatialWorld-R1 · Inverse Depth ρ</span>
+          <span class="lab r" id="geo-right-lab">SpatialWM · Inverse Depth ρ</span>
           <span class="hint">Drag to compare</span>
         </div>
         <p class="small muted" id="geo-note" style="margin:10px 0 0"></p>
@@ -762,8 +762,8 @@
 
       <div class="card pad">
         <h3>CV-Bench vs. VSI-Bench vs. MMSI-Bench</h3>
-        <a class="fig-fill sr-image-link" href="static/img/reasoning/hd/reasoning_comparison.webp?v=sw-r1" target="_blank" rel="noopener" aria-label="Open the full-size spatial reasoning comparison chart">
-          <img class="figimg" src="static/img/reasoning/hd/reasoning_comparison.webp?v=sw-r1" alt="CV-Bench, VSI-Bench and MMSI-Bench scores. Direct scores 86.7, 73.85 and 35.4. CoGT scores 87.4, 76.50 and 37.2.">
+        <a class="fig-fill sr-image-link" href="static/img/reasoning/hd/reasoning_comparison.webp?v=spatialwm-1" target="_blank" rel="noopener" aria-label="Open the full-size spatial reasoning comparison chart">
+          <img class="figimg" src="static/img/reasoning/hd/reasoning_comparison.webp?v=spatialwm-1" alt="CV-Bench, VSI-Bench and MMSI-Bench scores. Direct scores 86.7, 73.85 and 35.4. CoGT scores 87.4, 76.50 and 37.2.">
         </a>
       </div>
     </div>
@@ -830,7 +830,7 @@
         <span class="pill-tag">JEPA PREDICTIVE STATE Z</span>
       </div>
       <h3>Discrete Space Jumps</h3>
-      <p class="small muted jump-instruction">Follow the same input to the ground truth, the frozen H3 baseline, and the SpatialWorld-R1 prediction. Select an arrow to replay its jump.</p>
+      <p class="small muted jump-instruction">Follow the same input to the ground truth, the frozen H3 baseline, and the SpatialWM prediction. Select an arrow to replay its jump.</p>
       <div class="chips" id="disc-chips" style="margin-top:10px"></div>
       <div id="disc-pages" class="chips" role="group" aria-label="Comparison rows">
         <button class="chip" type="button" data-page="0" aria-controls="disc-rows"></button>
@@ -866,10 +866,10 @@
               <img class="jump-echo" width="332" height="188" alt="" aria-hidden="true">
               <span class="j-badge muted">Frozen H3 without Z</span>
             </button>
-            <button type="button" class="jump-card ours" aria-label="Enlarge SpatialWorld-R1 · JEPA Z" aria-haspopup="dialog">
-              <img class="figimg" width="332" height="188" data-view="3" alt="SpatialWorld-R1 · JEPA Z">
+            <button type="button" class="jump-card ours" aria-label="Enlarge SpatialWM · JEPA Z" aria-haspopup="dialog">
+              <img class="figimg" width="332" height="188" data-view="3" alt="SpatialWM · JEPA Z">
               <img class="jump-echo" width="332" height="188" alt="" aria-hidden="true">
-              <span class="j-badge jepa">Spatial<wbr>World-R1 · JEPA Z</span>
+              <span class="j-badge jepa">SpatialWM · JEPA Z</span>
             </button>
           </div>
           <p class="small muted jump-score"></p>
@@ -929,7 +929,7 @@
     <header class="section-heading">
       <div class="eyebrow">Quantitative Evaluation</div>
       <h2 class="title">Benchmarks</h2>
-      <p class="lead">Select a capability to compare SpatialWorld-R1 with other methods.</p>
+      <p class="lead">Select a capability to compare SpatialWM with other methods.</p>
     </header>
 
     <div class="bench-toolbar">
@@ -965,8 +965,8 @@
             <tr><td>AnyCalib</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td class="num">3.14</td><td class="num">19.40</td><td class="num">40.80</td><td class="num">59.10</td></tr>
             <tr><td>Puffin</td><td class="num">0.32</td><td class="num">84.90</td><td class="num">93.40</td><td class="num">96.20</td><td class="num">1.08</td><td class="num">47.60</td><td class="num">68.20</td><td class="num">79.40</td><td class="num">2.42</td><td class="num">23.90</td><td class="num">47.80</td><td class="num">64.10</td></tr>
             <tr><td>Puffin-World</td><td class="num">0.28</td><td class="num">87.70</td><td class="num">94.20</td><td class="num">96.70</td><td class="num">1.01</td><td class="num">49.70</td><td class="num">69.30</td><td class="num">79.60</td><td class="num">2.41</td><td class="num">24.80</td><td class="num">48.80</td><td class="num">65.50</td></tr>
-            <tr><td>SpatialWorld-R1 (Direct)</td><td class="num">0.27</td><td class="num">87.90</td><td class="num">94.55</td><td class="num">96.95</td><td class="num">0.94</td><td class="num">52.10</td><td class="num">71.40</td><td class="num">81.20</td><td class="num">1.65</td><td class="num">34.20</td><td class="num">59.80</td><td class="num">74.45</td></tr>
-            <tr class="ours-row"><td>SpatialWorld-R1 (CoGT)</td><td class="best">0.24</td><td class="best">89.20</td><td class="best">95.55</td><td class="best">97.50</td><td class="best">0.81</td><td class="best">56.85</td><td class="best">74.80</td><td class="best">84.45</td><td class="best">1.57</td><td class="best">35.90</td><td class="best">61.10</td><td class="best">75.28</td></tr>
+            <tr><td>SpatialWM (Direct)</td><td class="num">0.27</td><td class="num">87.90</td><td class="num">94.55</td><td class="num">96.95</td><td class="num">0.94</td><td class="num">52.10</td><td class="num">71.40</td><td class="num">81.20</td><td class="num">1.65</td><td class="num">34.20</td><td class="num">59.80</td><td class="num">74.45</td></tr>
+            <tr class="ours-row"><td>SpatialWM (CoGT)</td><td class="best">0.24</td><td class="best">89.20</td><td class="best">95.55</td><td class="best">97.50</td><td class="best">0.81</td><td class="best">56.85</td><td class="best">74.80</td><td class="best">84.45</td><td class="best">1.57</td><td class="best">35.90</td><td class="best">61.10</td><td class="best">75.28</td></tr>
           </tbody>
         </table>
       </div>
@@ -987,11 +987,11 @@
             <tr><td>MoGe-3</td><td>Specialist</td><td class="num">0.0287</td><td class="num">0.986</td><td class="best">0.0335</td><td class="best">0.985</td><td class="num">14.7°</td><td class="num">62.2</td><td class="num">85.8</td></tr>
             <tr><td>4M-21-XL</td><td>Unified</td><td class="num">0.0577</td><td class="num">0.964</td><td>—</td><td>—</td><td class="num">19.2°</td><td class="num">45.4</td><td class="num">82.0</td></tr>
             <tr><td>SenseNova-Vision<sup>‡</sup></td><td>Unified</td><td class="num">0.040</td><td class="num">0.981</td><td>—</td><td>—</td><td class="num">14.3°</td><td class="num">62.9</td><td class="num">86.6</td></tr>
-            <tr class="ours-row"><td>SpatialWorld-R1</td><td>Unified</td><td class="best">0.0278</td><td class="best">0.987</td><td class="num">0.0337</td><td class="num">0.984</td><td class="best">12.3°</td><td class="best">68.0</td><td class="best">89.3</td></tr>
+            <tr class="ours-row"><td>SpatialWM</td><td>Unified</td><td class="best">0.0278</td><td class="best">0.987</td><td class="num">0.0337</td><td class="num">0.984</td><td class="best">12.3°</td><td class="best">68.0</td><td class="best">89.3</td></tr>
           </tbody>
         </table>
       </div>
-      <p class="small muted" style="margin:10px 0 0">SpatialWorld-R1 uses four-pass multi-scale inference. <sup>‡</sup> SenseNova-Vision reports depth with disparity-space alignment. Other methods use the MoGe ROE protocol.</p>
+      <p class="small muted" style="margin:10px 0 0">SpatialWM uses four-pass multi-scale inference. <sup>‡</sup> SenseNova-Vision reports depth with disparity-space alignment. Other methods use the MoGe ROE protocol.</p>
     </div>
 
     <!-- Pillar 3: Spatial Reasoning Panel -->
@@ -1008,8 +1008,8 @@
             <tr><td>Cambrian-S-7B</td><td class="num">76.9</td><td class="num">67.5</td><td class="num">25.8</td><td>—</td><td>—</td><td>—</td></tr>
             <tr><td>GeoThinker (Qwen3-VL-8B)</td><td class="num">85.1</td><td class="num">72.6</td><td class="num">30.9</td><td>—</td><td>—</td><td>—</td></tr>
             <tr><td>LLaVA-1.6-34B</td><td>—</td><td>—</td><td>—</td><td class="num">46.80</td><td class="num">67.74</td><td class="num">59.02</td></tr>
-            <tr><td>SpatialWorld-R1 (Direct)</td><td class="num">86.7</td><td class="num">73.85</td><td class="num">35.4</td><td class="num">70.46</td><td class="best">95.16</td><td class="num">71.31</td></tr>
-            <tr class="ours-row"><td>SpatialWorld-R1 (CoGT)</td><td class="best">87.4</td><td class="best">76.50</td><td class="best">37.2</td><td class="best">72.96</td><td class="num">93.55</td><td class="best">74.59</td></tr>
+            <tr><td>SpatialWM (Direct)</td><td class="num">86.7</td><td class="num">73.85</td><td class="num">35.4</td><td class="num">70.46</td><td class="best">95.16</td><td class="num">71.31</td></tr>
+            <tr class="ours-row"><td>SpatialWM (CoGT)</td><td class="best">87.4</td><td class="best">76.50</td><td class="best">37.2</td><td class="best">72.96</td><td class="num">93.55</td><td class="best">74.59</td></tr>
           </tbody>
         </table>
       </div>
@@ -1039,7 +1039,7 @@
             <tr><td>Matrix-Game 2.0</td><td class="num">80.3</td><td class="num">86.1</td><td class="num">86.9</td><td class="num">87.2</td><td class="num">54.0</td><td class="num">60.3</td><td class="num">94.6</td><td class="num">94.9</td><td class="best">98.2</td><td class="num">41.0</td><td class="num">73.8</td><td class="num">55.0</td></tr>
             <tr><td>HY-GameCraft</td><td class="num">66.3</td><td class="num">88.3</td><td class="num">86.5</td><td class="num">82.6</td><td class="num">52.6</td><td class="num">58.7</td><td class="num">93.7</td><td class="num">96.8</td><td class="num">97.6</td><td class="num">38.3</td><td class="num">73.0</td><td class="num">56.5</td></tr>
             <tr><td>Infinite-World</td><td class="num">75.4</td><td class="num">94.3</td><td class="num">88.8</td><td class="num">88.4</td><td class="num">58.7</td><td class="num">66.1</td><td class="num">94.1</td><td class="num">82.8</td><td class="num">98.0</td><td class="num">62.3</td><td class="num">77.0</td><td class="num">57.2</td></tr>
-            <tr class="ours-row"><td>SpatialWorld-R1</td><td class="best">88.4</td><td class="best">96.0</td><td class="num">93.5</td><td class="num">91.8</td><td class="num">63.4</td><td class="num">66.9</td><td class="num">93.1</td><td class="best">98.1</td><td class="num">97.2</td><td class="num">68.7</td><td class="best">81.2</td><td class="num">62.8</td></tr>
+            <tr class="ours-row"><td>SpatialWM</td><td class="best">88.4</td><td class="best">96.0</td><td class="num">93.5</td><td class="num">91.8</td><td class="num">63.4</td><td class="num">66.9</td><td class="num">93.1</td><td class="best">98.1</td><td class="num">97.2</td><td class="num">68.7</td><td class="best">81.2</td><td class="num">62.8</td></tr>
           </tbody>
         </table>
       </div>
@@ -1055,7 +1055,7 @@
             <tr><td>OpenSoraPlan-T2V</td><td class="num">1.72</td><td class="num">0.83</td><td class="num">0.85</td><td class="best">1.00</td><td class="num">0.77</td><td class="num">0.99</td><td class="num">0.91</td><td class="num">0.98</td><td class="num">8.04</td></tr>
             <tr><td>Mochi</td><td class="best">2.06</td><td class="num">0.78</td><td class="num">0.68</td><td class="num">0.99</td><td class="num">0.63</td><td class="num">0.99</td><td class="num">0.79</td><td class="num">0.98</td><td class="num">7.91</td></tr>
             <tr><td>CogVideoX-T2V</td><td class="num">2.03</td><td class="num">0.75</td><td class="num">0.60</td><td class="num">0.99</td><td class="num">0.58</td><td class="num">0.99</td><td class="num">0.73</td><td class="num">0.98</td><td class="num">7.65</td></tr>
-            <tr class="ours-row"><td>SpatialWorld-R1</td><td class="num">1.65</td><td class="best">0.93</td><td class="best">0.94</td><td class="best">1.00</td><td class="best">0.96</td><td class="best">1.00</td><td class="best">0.97</td><td class="best">1.00</td><td class="best">8.45</td></tr>
+            <tr class="ours-row"><td>SpatialWM</td><td class="num">1.65</td><td class="best">0.93</td><td class="best">0.94</td><td class="best">1.00</td><td class="best">0.96</td><td class="best">1.00</td><td class="best">0.97</td><td class="best">1.00</td><td class="best">8.45</td></tr>
           </tbody>
         </table>
       </div>
@@ -1066,12 +1066,12 @@
 
 <script src="static/js/vendor/three.min.js"></script>
 <script src="static/js/vendor/OrbitControls.js"></script>
-<script src="static/js/demo_data.js?v=sw-clean-1"></script>
-<script src="static/js/showcase-orbit.js?v=sw-clean-1"></script>
-<script src="static/js/tetrahedron.js?v=sw-clean-1"></script>
-<script src="static/js/geometry-examples.js?v=sw-clean-1"></script>
-<script src="static/js/geometry-renderer.js?v=sw-clean-1"></script>
-<script src="static/js/showcase.js?v=sw-clean-1"></script>
-<script src="static/js/main.js?v=sw-clean-1"></script>
+<script src="static/js/demo_data.js?v=spatialwm-1"></script>
+<script src="static/js/showcase-orbit.js?v=spatialwm-1"></script>
+<script src="static/js/tetrahedron.js?v=spatialwm-1"></script>
+<script src="static/js/geometry-examples.js?v=spatialwm-1"></script>
+<script src="static/js/geometry-renderer.js?v=spatialwm-1"></script>
+<script src="static/js/showcase.js?v=spatialwm-1"></script>
+<script src="static/js/main.js?v=spatialwm-1"></script>
 </body>
 </html>

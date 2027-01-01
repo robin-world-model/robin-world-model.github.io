@@ -7,7 +7,7 @@ What if you could stop time in a video,
 but keep moving the camera?
 
 00:08.600 --> 00:10.260
-Meet SpatialWorld-R1.
+Meet SpatialWM.
 
 00:10.340 --> 00:13.480
 One model that understands
@@ -43,7 +43,7 @@ How far back do the shelves go?
 From a single image,
 
 00:35.810 --> 00:38.790
-SpatialWorld-R1 predicts
+SpatialWM predicts
 perspective fields,
 
 00:39.110 --> 00:42.020
@@ -135,7 +135,7 @@ the model projects the same 3D points
 into each new view.
 
 01:56.320 --> 01:57.550
-SpatialWorld-R1.
+SpatialWM.
 
 01:57.560 --> 02:00.390
 One model uses geometry

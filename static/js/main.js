@@ -1,5 +1,5 @@
 (() => {
-  const demos = window.SPATIALWORLD_DEMOS || [];
+  const demos = window.SPATIALWM_DEMOS || [];
 
   // ---------- 1. Sticky nav + scrollspy ----------
   const nav = document.getElementById("topnav");
@@ -1075,11 +1075,11 @@
   // The gallery and its illustrative lifts share the archived map figures.
   // Six additional reference scenes use separate grayscale depth maps.
   const geoGallery = document.getElementById("geo-gallery");
-  const examples = window.SpatialWorldGeometryExamples || [];
+  const examples = window.SpatialWMGeometryExamples || [];
   const geoViews = [...document.querySelectorAll("#geo-gallery [data-view]")];
   const geoStyles = [...document.querySelectorAll("#geo-gallery [data-style]")];
   const sceneStrip = document.getElementById("geo-gallery-scenes");
-  const renderer = window.SpatialWorldGeometryRenderer;
+  const renderer = window.SpatialWMGeometryRenderer;
   const originalLabels = { rgb: "Input RGB", depth: "Inverse depth", normals: "Surface normals" };
   const renderLabels = { ...originalLabels, depth: "Relative depth" };
   const relightLabels = { ...renderLabels, normals: "Relit surface" };
@@ -1555,7 +1555,7 @@
         const f = H * .5 / Math.tan(28 * Math.PI / 180);
         for (let i = 0, j = 0; i < n; i++, j += 4)
           raw[i] = sc.id === "cats" ? 14+228*dep[j]/255 : sc.paletteDepth
-            ? 14+228*window.SpatialWorldGeometryRenderer.position(dep[j],dep[j+1],dep[j+2])/255
+            ? 14+228*window.SpatialWMGeometryRenderer.position(dep[j],dep[j+1],dep[j+2])/255
             : .299 * dep[j] + .587 * dep[j+1] + .114 * dep[j+2];
 
         // Smooth JPEG quantization within surfaces. Keep invalid pixels and
@@ -1621,7 +1621,7 @@
         }
         const positions = new Float32Array(n*3), slopes = new Float32Array(n*2);
         const colRgb = new Uint8Array(n*3), colNorm = new Uint8Array(n*3), colDepth = new Uint8Array(n*3);
-        const { display:palette, normalColor } = window.SpatialWorldGeometryRenderer || {};
+        const { display:palette, normalColor } = window.SpatialWMGeometryRenderer || {};
         const slope = (i,step) => {
           const a = depth[i-step], b = depth[i+step], limit = 6*depth[i]/f;
           return a && b ? Math.max(-limit, Math.min(limit,(b-a)*.5)) : 0;
@@ -1851,7 +1851,7 @@
     comparison.classList.toggle("separate-views", !!sc.split);
     geoRightImg.src = m.pred;
     geoLeftLab.textContent = left === "rgb" ? "Input RGB" : "Ref / Sensor";
-    geoRightLab.textContent = `SpatialWorld-R1 · ${m.name}`;
+    geoRightLab.textContent = `SpatialWM · ${m.name}`;
     geoRightCanvas.hidden = true;
     geoRightImg.hidden = false;
     renderer?.unbind(geoRightCanvas);
@@ -1866,7 +1866,7 @@
         onLight() {
           geoRightCanvas.hidden = false;
           geoRightImg.hidden = true;
-          geoRightLab.textContent = "SpatialWorld-R1 · " + label;
+          geoRightLab.textContent = "SpatialWM · " + label;
         }
       });
     }
@@ -2146,7 +2146,7 @@
         <div class="sr-msg bot" id="sr-bot-bubble" style="display:none">
           <div class="sr-bubble bot">
             <div class="sr-who">
-              <span>${key === "blink" ? "BLINK · REFERENCE ANSWER" : "SpatialWorld-R1 · COGT GROUNDED RESPONSE"}</span>
+              <span>${key === "blink" ? "BLINK · REFERENCE ANSWER" : "SpatialWM · COGT GROUNDED RESPONSE"}</span>
               <span class="sr-tag ${it.tagCls}">${it.tag}</span>
             </div>
             ${it.maps ? `<a class="sr-image-link" href="${it.maps}" target="_blank" rel="noopener" aria-label="Open the full-size geometric maps"><img class="sr-maps" src="${it.maps}" alt="F, rho, N geometric maps"></a>` : ""}
@@ -3053,8 +3053,8 @@
     qa: {
       title: "Spatial Reasoning",
       metric: "87.4% / 76.50%",
-      vid: "static/video/pillars/qa.mp4?v=sw-clean-1",
-      poster: "static/video/pillars/qa.jpg?v=sw-clean-1",
+      vid: "static/video/pillars/qa.mp4?v=spatialwm-1",
+      poster: "static/video/pillars/qa.jpg?v=spatialwm-1",
       color: "#5b4d96",
       mods: ["image", "video", "lang"],
       lanes: ["und", "gen"],
@@ -3212,8 +3212,8 @@
   }
 
   // Share the same scenes and selection handlers with the detailed experiments.
-  if (window.SpatialWorldShowcase && examples.length) {
-    window.SpatialWorldShowcase({
+  if (window.SpatialWMShowcase && examples.length) {
+    window.SpatialWMShowcase({
       examples, feedback: FB_CASES, questions: SR_VIEWS, videos: explorerList,
       openDemo({ face, index, video, set, mode, time }) {
         if (face === "cam") setFb(index);

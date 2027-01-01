@@ -1,4 +1,4 @@
-window.SPATIALWORLD_DEMOS = [
+window.SPATIALWM_DEMOS = [
   {
     "id": "5",
     "key": "5_memory",

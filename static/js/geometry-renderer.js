@@ -1,6 +1,6 @@
-// Display-only views of SpatialWorld-R1's archived map figures. Inputs are JPEG
+// Display-only views of SpatialWM's archived map figures. Inputs are JPEG
 // visualizations, not metric depth or calibrated lighting measurements.
-window.SpatialWorldGeometryRenderer = (() => {
+window.SpatialWMGeometryRenderer = (() => {
   const cache = new Map();
   const bindings = new WeakMap();
   const clamp = (x, low=0, high=1) => Math.min(high,Math.max(low,x));
