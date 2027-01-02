@@ -1332,10 +1332,10 @@ body:has(.pc3d-expanded[open]) { overflow: hidden; }
 .qa-metrics-row .track { height: 18px; border-radius: 5px; }
 .qa-metrics-row .fill { font-size: 11px; border-radius: 5px; padding-right: 7px; }
 @media (min-width: 761px) {
-  /* Share heading and plot rows even when the longer title wraps. */
+  /* Align the two headings, plots and protocol notes. */
   .grid2.qa-metrics-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 0; }
   .qa-metrics-row > .card {
-    display: grid; grid-row: span 2; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr);
+    display: grid; grid-row: span 3; grid-template-rows: subgrid; grid-template-columns: minmax(0, 1fr);
   }
   .qa-metrics-row .fig-fill { contain: size; }
 }

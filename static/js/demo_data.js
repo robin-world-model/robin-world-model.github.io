@@ -2,7 +2,7 @@ window.SPATIALWM_DEMOS = [
   {
     "id": "5",
     "key": "5_memory",
-    "title": "Museum Gallery · 180° Revisit Loop",
+    "title": "Museum Gallery · In-Place Revisit",
     "group": "memory",
     "perspective": "first_person",
     "scene_name": "museum_gallery",

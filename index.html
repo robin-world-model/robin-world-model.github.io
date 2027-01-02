@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="static/css/style.css?v=spatialwm-3">
+<link rel="stylesheet" href="static/css/style.css?v=spatialwm-4">
 <link rel="stylesheet" href="static/css/showcase.css?v=geo-4">
 </head>
 <body>
@@ -34,7 +34,7 @@
 <header class="hero" id="top">
   <div class="hero-intro">
     <div id="mosaic" aria-hidden="true"></div>
-    <span class="badge">First Unified Generation &amp; Understanding Model on 33B H3</span>
+    <span class="badge">Unified Spatial Understanding &amp; Generation · 33B DiT</span>
     <h1><img class="hero-logo" src="static/img/spatialwm.webp" width="320" height="320" alt=""><span>Spatial<span class="grad">WM</span></span></h1>
     <p class="subtitle">Unifying 3D Spatial Reasoning and World Simulation</p>
 
@@ -152,9 +152,9 @@
 <section class="block" id="overview">
   <div class="wrap">
     <header class="section-heading">
-      <div class="eyebrow">One Model · Four Capabilities · First Unified H3 Model</div>
+      <div class="eyebrow">One Model · Four Capabilities</div>
       <h2 class="title">Shared geometry connects understanding and simulation</h2>
-      <p class="lead">The first unified generation-and-understanding spatial foundation model built on 33B H3. Select a capability to see its inputs and demo.</p>
+      <p class="lead">SpatialWM connects spatial understanding and world simulation through shared geometry. Select a capability to see its inputs and demo.</p>
     </header>
 
     <div class="teaser-exp card reveal" id="teaser-explorer">
@@ -242,7 +242,7 @@
             <div class="teaser-stage-label">
               <span class="t-vis-dot" id="teaser-stage-dot"></span>
               <strong id="teaser-stage-title">Camera Perception</strong>
-              <span class="teaser-stage-metric" id="teaser-stage-metric">36/36 #1</span>
+              <span class="teaser-stage-metric" id="teaser-stage-metric">CoGT · Top or tied on 36/36</span>
             </div>
             <a class="teaser-jump" id="teaser-jump" href="#camera">View demo ↓</a>
           </div>
@@ -260,7 +260,7 @@
         <span class="tdef-lbl">Symbols</span>
         <span class="tdef-item"><code><i>c</i></code> camera roll, pitch, and vFoV</span>
         <span class="tdef-item"><code>?</code> / <code>A</code> spatial query &amp; answer</span>
-        <span class="tdef-item"><code>Grid</code> 16&times;16 patch grid</span>
+        <span class="tdef-item"><code>Grid</code> 16×16-pixel image patches</span>
         <span class="tdef-item"><code>Pts</code> lifted 3D point cloud</span>
         <span class="tdef-item"><code><i>F</i></code> perspective field</span>
         <span class="tdef-item"><code>&rho;</code> inverse depth</span>
@@ -324,7 +324,7 @@
                 <path class="flow-ink"  d="M 572 340 V 369 M 512 392 H 494" pathLength="1"/>
               </g>
               <!-- Input Photo -> DINO -->
-              <g class="flow-pulse flow-qa" data-id="w-img-dino" data-routes="qa" style="animation-delay:.22s">
+              <g class="flow-pulse flow-qa" data-id="w-img-dino" data-routes="cam,qa" style="animation-delay:.22s">
                 <path class="flow-halo" d="M 648 340 V 369" pathLength="1"/>
                 <path class="flow-ink"  d="M 648 340 V 369" pathLength="1"/>
               </g>
@@ -364,7 +364,7 @@
                 <path class="flow-ink"  d="M 610 472 V 602" pathLength="1"/>
               </g>
               <!-- DINO -> CoGT Fusion -->
-              <g class="flow-pulse flow-qa" data-id="w-dino-fusion" data-routes="qa" style="animation-delay:.62s">
+              <g class="flow-pulse flow-qa" data-id="w-dino-fusion" data-routes="cam,qa" style="animation-delay:.62s">
                 <path class="flow-halo" d="M 706 392 H 787" pathLength="1"/>
                 <path class="flow-ink"  d="M 706 392 H 787" pathLength="1"/>
               </g>
@@ -384,7 +384,7 @@
                 <path class="flow-ink"  d="M 1124 543 V 512 H 1041 V 494" pathLength="1"/>
               </g>
               <!-- Sketchpad -> Fusion (inside CoGT) -->
-              <g class="flow-pulse flow-qa" data-id="w-sketch-fusion" data-routes="qa" style="animation-delay:1.45s">
+              <g class="flow-pulse flow-qa" data-id="w-sketch-fusion" data-routes="cam,qa" style="animation-delay:1.45s">
                 <path class="flow-halo" d="M 942 392 H 867 M 856 381 V 357" pathLength="1"/>
                 <path class="flow-ink"  d="M 942 392 H 867 M 856 381 V 357" pathLength="1"/>
               </g>
@@ -399,7 +399,7 @@
                 <path class="flow-ink"  d="M 1124 543 V 512 H 1320 V 443 H 1330" pathLength="1"/>
               </g>
               <!-- CoGT Fusion -> Understanding (H grounded tokens) -->
-              <g class="flow-pulse flow-qa" data-id="w-fusion-vlm" data-routes="qa" style="animation-delay:1.65s">
+              <g class="flow-pulse flow-qa" data-id="w-fusion-vlm" data-routes="cam,qa" style="animation-delay:1.65s">
                 <path class="flow-halo" d="M 856 234 V 147" pathLength="1"/>
                 <path class="flow-ink"  d="M 856 234 V 147" pathLength="1"/>
               </g>
@@ -536,7 +536,7 @@
 
       <div class="card pad" id="pose-feedback">
         <h3 style="margin:0">Closed-Loop Target Pose Feedback</h3>
-        <p class="small muted" style="margin:6px 0 0">Across 128 clips, one feedback step (&eta; = 0.85) reduced mean angular error from 9.74° to 5.66° (<b>−41.9%</b>).</p>
+        <p class="small muted" style="margin:6px 0 0">Across 128 held-out clips, one feedback step (&eta; = 0.85) reduced the mean angular error measured by the internal estimator from 9.74° to 5.66° (<b>−41.9%</b>).</p>
         <div class="chips" id="fb-chips" style="margin-top:10px"></div>
         <div class="fb-grid" id="fb-grid">
           <figure class="fb-card">
@@ -573,8 +573,8 @@
 
       <div class="card cogt-mini-card">
         <div style="display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin-bottom:4px">
-          <h3 style="margin:0;font-size:15.5px">CoGT Refinement</h3>
-          <span class="small muted" style="font-family:var(--mono);font-size:10.5px" title="Mean AUC at 1° across roll, pitch and vFoV on MegaDepth">Mean @1°</span>
+          <h3 style="margin:0;font-size:15.5px">MegaDepth</h3>
+          <span class="small muted" style="font-family:var(--mono);font-size:10.5px" title="Mean AUC at 1° across roll, pitch and vFoV on MegaDepth">Mean AUC @1°</span>
         </div>
         <div class="vbars" data-vbars data-min="45" data-max="63">
           <div class="vcol">
@@ -590,7 +590,7 @@
           <div class="vcol">
             <div class="vval">58.07%</div>
             <div class="vtrack"><div class="vfill ours" data-v="58.07"></div></div>
-            <div class="vlbl">Direct<br>DINOv3</div>
+            <div class="vlbl">Direct</div>
           </div>
           <div class="vcol">
             <div class="vval delta">60.65%</div>
@@ -758,6 +758,7 @@
             <div class="track"><div class="fill green" data-v="76.50">76.50</div></div>
           </div>
         </div>
+        <p class="small muted" style="margin:10px 0 0">The VSI-Bench score combines multiple-choice accuracy and mean relative accuracy for numerical answers across 288 scenes.</p>
       </div>
 
       <div class="card pad">
@@ -765,6 +766,7 @@
         <a class="fig-fill sr-image-link" href="static/img/reasoning/hd/reasoning_comparison.webp?v=spatialwm-1" target="_blank" rel="noopener" aria-label="Open the full-size spatial reasoning comparison chart">
           <img class="figimg" src="static/img/reasoning/hd/reasoning_comparison.webp?v=spatialwm-1" alt="CV-Bench, VSI-Bench and MMSI-Bench scores. Direct scores 86.7, 73.85 and 35.4. CoGT scores 87.4, 76.50 and 37.2.">
         </a>
+        <p class="small muted" style="margin:10px 0 0">GeoThinker reports the VST-7B-SFT scores for VSI-Bench (60.6%) and MMSI-Bench (32.0%) on reduced subsets.</p>
       </div>
     </div>
   </div>
@@ -776,7 +778,7 @@
     <header class="section-heading">
       <div class="eyebrow p4">Interactive World Simulation</div>
       <h2 class="title">World Simulation</h2>
-      <p class="lead">Explore 6-DoF rollouts alongside their ground-truth camera trajectories.</p>
+      <p class="lead">Explore 6-DoF rollouts with camera paths and illustrations of in-place turns.</p>
     </header>
 
     <div class="chips section-tabs" id="exp-chips"></div>
@@ -793,8 +795,8 @@
 
       <div class="traj-panel">
         <div class="traj-panel-head">
-          <strong style="font-size:14.5px;color:var(--ink)">Ground-Truth Camera Path · XZ Plane</strong>
-          <span class="small" style="color:var(--ink-faint);font-family:var(--mono)">24 fps · Click a turn to seek</span>
+          <strong id="traj-heading" style="font-size:14.5px;color:var(--ink)">Camera Motion</strong>
+          <span class="small" style="color:var(--ink-faint);font-family:var(--mono)">24 fps playback · Click a turn to seek</span>
         </div>
         <div class="traj-canvas-wrap">
           <canvas id="traj-canvas"></canvas>
@@ -991,7 +993,7 @@
           </tbody>
         </table>
       </div>
-      <p class="small muted" style="margin:10px 0 0">SpatialWM uses four-pass multi-scale inference. <sup>‡</sup> SenseNova-Vision reports depth with disparity-space alignment. Other methods use the MoGe ROE protocol.</p>
+      <p class="small muted" style="margin:10px 0 0">SpatialWM uses four-pass multi-scale inference. Depth and point maps follow MoGe ROE, and surface normals follow DSINE. <sup>‡</sup> SenseNova-Vision reports depth with disparity-space alignment.</p>
     </div>
 
     <!-- Pillar 3: Spatial Reasoning Panel -->
@@ -1013,7 +1015,7 @@
           </tbody>
         </table>
       </div>
-      <p class="small muted" style="margin:10px 0 0">Scores are percentages. BLINK Val is the unweighted mean of 14 task accuracies on all 1,901 validation questions. <sup>†</sup> GeoThinker reports these VST scores on reduced subsets.</p>
+      <p class="small muted" style="margin:10px 0 0">Scores are percentages. VSI-Bench combines multiple-choice accuracy and mean relative accuracy for numerical answers. BLINK Val is the unweighted mean of 14 task accuracies on all 1,901 validation questions. <sup>†</sup> GeoThinker reports these VST scores on reduced subsets.</p>
     </div>
 
     <!-- Pillar 4: World Simulation Panel -->
@@ -1043,7 +1045,7 @@
           </tbody>
         </table>
       </div>
-      <p class="small muted" style="margin:10px 0 20px">Qual. is the WBench video quality score.</p>
+      <p class="small muted" style="margin:10px 0 20px">Qual. is the WBench video quality aggregate.</p>
 
       <h3 style="margin-bottom:10px">WorldModelBench</h3>
       <div class="tblwrap">
@@ -1066,12 +1068,12 @@
 
 <script src="static/js/vendor/three.min.js"></script>
 <script src="static/js/vendor/OrbitControls.js"></script>
-<script src="static/js/demo_data.js?v=spatialwm-1"></script>
+<script src="static/js/demo_data.js?v=spatialwm-2"></script>
 <script src="static/js/showcase-orbit.js?v=spatialwm-1"></script>
 <script src="static/js/tetrahedron.js?v=spatialwm-1"></script>
 <script src="static/js/geometry-examples.js?v=spatialwm-1"></script>
 <script src="static/js/geometry-renderer.js?v=spatialwm-1"></script>
 <script src="static/js/showcase.js?v=spatialwm-1"></script>
-<script src="static/js/main.js?v=spatialwm-1"></script>
+<script src="static/js/main.js?v=spatialwm-2"></script>
 </body>
 </html>
